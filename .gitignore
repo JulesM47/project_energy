@@ -1,0 +1,5 @@
+# Ignore .venv folder in the main directory
+.venv/
+
+# Ignore all __pycache__ folders
+__pycache__/
