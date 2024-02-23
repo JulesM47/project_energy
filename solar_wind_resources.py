@@ -42,4 +42,4 @@ plt.show()
 irradiance_sum = 0
 for i in range(total_hours):
     irradiance_sum += df['Solar kW/kWp'][i]
-print("The PV load factor is:", irradiance_sum/total_hours)    
+print("The PV load factor is:", irradiance_sum/total_hours)   

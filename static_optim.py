@@ -92,6 +92,9 @@ def obj_function(model):
 
 model.objective = pyo.Objective(rule=obj_function, sense=pyo.minimize)
 
+model.dual = pyo.Suffix(direction=pyo.Suffix.IMPORT)
+model.rc = pyo.Suffix(direction=pyo.Suffix.IMPORT)
+
 solver = pyo.SolverFactory('gurobi')
 solver.solve(model)
 
