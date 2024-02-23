@@ -95,8 +95,7 @@ model.objective = pyo.Objective(rule=obj_function, sense=pyo.minimize)
 solver = pyo.SolverFactory('gurobi')
 solver.solve(model)
 
-
-model.pprint()
+# model.pprint()
 model.display()
-model.dual.display()
-model.rc.display()
+# model.dual.display()
+# model.rc.display()

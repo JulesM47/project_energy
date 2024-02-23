@@ -1,7 +1,7 @@
 import pandas as pd
 import matplotlib.pyplot as plt
 
-df = pd.read_excel('tmy_53.121_-9.684_2005_2020.xlsx', skiprows=17)
+df = pd.read_excel('data/tmy_53.121_-9.684_2005_2020.xlsx', skiprows=17)
 df['Solar kW/kWp'] = df['G kWh/m^2']
 df['Wind Power kW/m^2'] = 0.5*df['WS10m']**3
 print(df)
