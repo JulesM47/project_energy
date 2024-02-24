@@ -1,35 +1,38 @@
 import pyomo.environ as pyo
 import pandas as pd
+
 from functions.parameters import define_parameters
 from functions.variables import define_variables
 from functions.constraints import define_constraints
 from functions.objective import define_objective
+
 from technos.PV import PV
 from technos.classes import techno
 
-model = pyo.ConcreteModel("Arran Islands Static")
+
+model = pyo.ConcreteModel()
 
 """
+
 Foreword and convention
-The default scales are MW, MWh, Mpassenger (refer to energy scope data)
+The default scales are GW, GWh, Mpassenger (refer to energy scope data)
+
 """
+model.techno_names = ["PV"]
+model.techno_object = [PV(techno)]
+model.techno_var = []
+print(model.techno_object[0])
 
-model.carriers              = ["ELEC", "LTH", "HTH", "MP", "MG"]
-model.demand                = {"ELEC": 3026.709, "HTH": 9066.43, "LTH": 55, "MP": 3.39, "MG": 3.32}
-model.techno_files          = [PV] #edit this list to add more techno
-model.techno_objects        = [file(techno) for file in model.techno_files]
-model.techno_vars           = {}
-model.debug                 = True #print results in the files
+# define_parameters(model)
 
-# print(model.techno_objects[0])
-
-# define_parameters(model) #unutilized for now
 define_variables(model)
+
 define_constraints(model)
-define_objective(model)
+
+# define_objective(model)
 
 
-solver = pyo.SolverFactory('gurobi')
-solver.solve(model)
-print("\n =================== Model Print ===================\n")
-model.pprint()
+# solver = pyo.SolverFactory('gurobi')
+# solver.solve(model)
+
+# model.display()

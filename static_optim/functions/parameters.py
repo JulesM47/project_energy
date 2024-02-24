@@ -10,7 +10,11 @@ data_tech = data_tech.drop(data_tech.columns[0], axis=1)
 
 #================================ PARAMETERS =================================================
 def define_parameters(model):
-    """
-    PRE: model is a pyomo model containing a list of techno_objects accessible through model.techno_object
-    POST: instantiate the parameters of the model from the parameter of each techno_object
-    """
+    ##ELEC
+    #elec data
+    model.WT_data   = data_tech[data_tech['param'] == 'WIND_OFFSHORE']
+    # model.WT_data["load_factor"] = 0.5
+    model.PV_data   = data_tech[data_tech['param'] == 'PV']
+    # model.PV_data["load_factor"] = 0.118
+
+    model.demand_elec = 3.027

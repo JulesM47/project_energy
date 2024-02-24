@@ -1,15 +1,14 @@
-import numpy as np
 def PV(techno):
+    #creating a PV for a 300W PV
 
-    params = {"CAPEX": 0.38,    #M€/MW      - Source : berger et al. 2021 original data from ens.dk
-              "FOM": 0.00725,   #M€/MW/y    
-              "VOM": 0,         #M€/MWh
-              "lifetime": 25,
-              "capacity": 1}    #MW
+    params = {"CAPEX": 1000, 
+              "OPEX": 100, 
+              "lifetime": 20}
 
     PV = techno(params, "PV")
-    load_factor = np.full(8760,0.1188)        # Source : computation from europa.eu PVGIS tmy 
-    PV.data_tech.loc["ELEC", "out"] = np.sum(load_factor)*PV.capacity    #MWh per year
+
+    PV.data_tech["in"]["elec [MWh_e]"] = 100 #MWh_e per year
+
 
     return PV
 
