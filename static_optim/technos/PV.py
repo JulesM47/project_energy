@@ -7,6 +7,8 @@ def PV(techno):
 
     PV = techno(params, "PV")
 
-    PV.data_tech["elec [MWh_e]"][1] = 100 #MWh_e per year
+    PV.data_tech["in"]["elec [MWh_e]"] = 100 #MWh_e per year
+
 
     return PV
+

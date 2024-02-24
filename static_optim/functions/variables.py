@@ -6,4 +6,5 @@ import pandas as pd
 #================================ VARIABLES =================================================
 def define_variables(model):
     ## supply
-    model.var_PV          = pyo.Var(domain=pyo.NonNegativeReals)
+    for i in range(len(model.techno_names)):
+        model.techno_var.append(pyo.Var(domain=pyo.NonNegativeReals))
