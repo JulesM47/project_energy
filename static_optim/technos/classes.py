@@ -35,7 +35,7 @@ class techno():
     def get_annualized_cost(self):
         """
         PRE : takes a techno object
-        POST: return the annualized cost of the techno computed from the Swedish Environmental Institue definition : (https://leap.sei.org/help/Expressions/AnnualizedCost.htm)
+        POST: return the annualized cost of the techno computed from the Stockholm Environmental Institue definition : (https://leap.sei.org/help/Expressions/AnnualizedCost.htm)
         """
         CRF = self.rate/(1-(1+self.rate)**(-self.lifetime))
         return self.CAPEX*CRF + self.FOM + self.VOM*self.data_tech["out"][self.capacity_carrier_name]
