@@ -11,10 +11,17 @@ def WT(techno):
 
     WT = techno(params, "WT")
     #load_factor = np.full(8760,0.4811) # Useless ?
-    Wind_speed = np.full(8760,3) # Bullshit data-a prendre de l'excel
-    Wind_energy = (Wind_speed**3) * 0.5 * 1.2
+    
+    #====== Wind speed ======
+    file_name = 'WS_100m.xlsx'
+    wind_speed_data = pd.read_excel(file_name)
+    wind_speed_array = np.array(wind_speed_data['Wind speed'])
+    #=================================
+    
+    
+    Wind_energy = (wind_speed_array**3) * 0.5 * 1.2
     Efficiency = 0.59 - 0.09   # J'ai ici mis Betz limit ( arrondi à 0.5) mais y a plus précis en fonction du modele de l'éolienne (fonction de la vit,...)
     WT.data_tech.loc["ELEC","out"] = np.sum(Wind_energy)*Efficiency   
 
-    return WT
+    return WT 
 
