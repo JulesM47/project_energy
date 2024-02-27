@@ -1,10 +1,13 @@
 import pyomo.environ as pyo
 import pandas as pd
+from tabulate import tabulate
+from analysis import print_results,analysis
 from functions.parameters import define_parameters
 from functions.variables import define_variables
 from functions.constraints import define_constraints
 from functions.objective import define_objective
 from technos.PV import PV
+from technos.WT import WT
 from technos.classes import techno
 
 model = pyo.ConcreteModel("Arran Islands Static")
@@ -16,12 +19,10 @@ The default scales are MW, MWh, Mpassenger (refer to energy scope data)
 
 model.carriers              = ["ELEC", "LTH", "HTH", "MP", "MG"]
 model.demand                = {"ELEC": 3026.709, "HTH": 9066.43, "LTH": 55, "MP": 3.39, "MG": 3.32}
-model.techno_files          = [PV] #edit this list to add more techno
+model.techno_files          = [WT, PV] #edit this list to add more techno
 model.techno_objects        = [file(techno) for file in model.techno_files]
 model.techno_vars           = {}
 model.debug                 = True #print results in the files
-
-# print(model.techno_objects[0])
 
 # define_parameters(model) #unutilized for now
 define_variables(model)
@@ -32,4 +33,6 @@ define_objective(model)
 solver = pyo.SolverFactory('gurobi')
 solver.solve(model)
 print("\n =================== Model Print ===================\n")
-model.pprint()
+
+print_results(model)
+analysis(model)

@@ -16,3 +16,5 @@ def WT(techno):
     Efficiency = 0.59 - 0.09   # J'ai ici mis Betz limit ( arrondi à 0.5) mais y a plus précis en fonction du modele de l'éolienne (fonction de la vit,...)
     WT.data_tech.loc["ELEC","out"] = np.sum(Wind_energy)*Efficiency   
 
+    return WT
+
