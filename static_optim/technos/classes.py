@@ -10,7 +10,7 @@ class techno():
         self.data_tech["index"]=["ELEC", "LTH", "HTH", "MP", "MG"]
         self.data_tech["unit"]=["MWh_e", "MWh_th", "MWh_th", "Mp-km", "Mt-km"]
         self.data_tech.set_index("index", inplace=True)
-        self.data_tech.fillna(0, inplace=True)  
+        self.data_tech.fillna(0.0, inplace=True)  
 
 
     
