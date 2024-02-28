@@ -22,6 +22,7 @@ class techno():
         self.rate       = 0.07                  #default cost of capital or return on investment
         self.capacity_carrier_name = params.get("capacity_carrier_name", "ELEC")     #default carrier name for capacity
         self.annualized_cost = self.get_annualized_cost()                           #M€/year/carrier unit - annualized cost of the technology
+        #self.landUse = params["landUse"]        #m²         - land susrface used by the techno
 
     def __str__(self) -> str:
         out  = "Techno: " + self.name + "\n"

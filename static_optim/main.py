@@ -19,7 +19,7 @@ The default scales are MW, MWh, Mpassenger (refer to energy scope data)
 
 model.carriers              = ["ELEC", "LTH", "HTH", "MP", "MG"]
 model.demand                = {"ELEC": 3026.709, "HTH": 9066.43, "LTH": 55, "MP": 3.39, "MG": 3.32}
-model.techno_files          = [WT, PV] #edit this list to add more techno
+model.techno_files          = [PV, WT] #edit this list to add more techno
 model.techno_objects        = [file(techno) for file in model.techno_files]
 model.techno_vars           = {}
 model.debug                 = True #print results in the files
