@@ -9,6 +9,9 @@ def BUS_ELEC(techno):
               "capacity": 7.7088}     # Mpassenger * km/h * h = Mpassenger * mean speed * hour in 1 year = 22 * 40 * 8760         source : https://fr.wikipedia.org/wiki/Autobus
 
     BUS_ELEC = techno(params, "BUS_ELEC")
+
     load_factor = 0.75      # optimiste
     BUS_ELEC.data_tech.loc["MP", "out"] = load_factor * BUS_ELEC.capacity
     BUS_ELEC.data_tech.loc["ELEC", "in"] = 90   # MW/year    90 MW = 150 kWh/100km * 60000 km       source: https://info.ballard.com/hubfs/Reports/Economic%20case%20for%20fuel%20cell%20buses%20summary%20-%20May%2031%20(1).pdf?_hsenc=p2ANqtz--TknGT-JiMSIE4FsPaUAtmBNmY1iB1O-HGY7CLTSNDArb0htX9SlNtw-2nHe2caXl16pp8zt1Y8UlNQ4GN3Ozjt0uv-w&_hsmi=53229849&hsCtaTracking=ab225b4f-ce76-41b0-bc82-e8ee8fde3364%7Cfcdbaf80-3105-405e-9457-19f43950db1e
+
+    return BUS_ELEC
