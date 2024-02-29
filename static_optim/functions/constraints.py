@@ -18,7 +18,7 @@ def set_carrier_constraints(model):
     model.elec_balance = pyo.Constraint(rule=carrier_balance(model, "ELEC"))
     # model.lth_balance  = pyo.Constraint(rule=carrier_balance(model, "LTH"))
     # model.hth_balance  = pyo.Constraint(rule=carrier_balance(model, "HTH"))
-    # model.mp_balance   = pyo.Constraint(rule=carrier_balance(model, "MP"))
+    model.mp_balance   = pyo.Constraint(rule=carrier_balance(model, "MP"))
     # model.mg_balance   = pyo.Constraint(rule=carrier_balance(model, "MG"))
     # for carrier in model.carriers:
     #     setattr(model, f"constraint_{carrier.lower()}", pyo.Constraint(rule=carrier_balance(model, carrier)))
