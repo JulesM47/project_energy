@@ -32,8 +32,8 @@ print(np.log(zref/z0))
 df['WS100m'] =df['WS10m']*np.log(z/z0)/np.log(zref/z0)
 
 ## WIND POWER ##
-df['Wind Power 10m kW/m^2'] = 0.5*1.2*df['WS10m']**3*0.59 # rho_air = 1.2 et Betz limit 0.59
-df['Wind Power 100m kW/m^2'] = 0.5*1.2*df['WS100m']**3*0.59 # rho_air = 1.2 et Betz limit 0.59
+df['Wind Power 10m kW/m^2'] = 0.5*1.2*df['WS10m']**3 # rho_air = 1.2 et pas de Betz limit 0.59
+df['Wind Power 100m kW/m^2'] = 0.5*1.2*df['WS100m']**3 # rho_air = 1.2 et pas de Betz limit 0.59
 print(df)
 
 ## MONOTONE OF WIND AT 10M ##
@@ -68,7 +68,7 @@ plt.show()
 plt.plot(range(total_hours), df_wind_sorted['Wind Power 100m kW/m^2'])
 plt.xlabel('Hours')
 plt.ylabel('Wind Power at 100m (W/m²)')
-plt.title('Monotone of Wind Power at 10m')
+plt.title('Monotone of Wind Power at 100m')
 plt.grid(True)
 plt.show()
 
@@ -94,3 +94,14 @@ plt.ylabel('Hours')
 plt.title('Histogram of Wind Speed at 100m')
 plt.grid(True)
 plt.show()
+
+## VESTAS 2MW ##
+def power_vestas_2MW(ws):
+    
+    """
+    Power[MW] to wind speed[m/s] curve of a Vestas 2MW
+    https://en.wind-turbine-models.com/turbines/1001-vestas-v100-2.0"""
+    if ws < 3: return 0
+    if ( 3 <= ws and ws < 12): return ws**2*2/(12**2)
+    if (12 <= ws and ws < 22): return 2
+    if 22 <= ws : return 0
