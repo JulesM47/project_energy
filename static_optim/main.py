@@ -10,8 +10,10 @@ from technos.PV import PV
 from technos.WT import WT
 from technos.BUS_ELEC import BUS_ELEC
 from technos.CAR_BEV import CAR_BEV
-from technos.HP_COMP_SEAWATER_20 import HP_COMP_SEAWATER_20
-from technos.DEC_HP_ELEC import DEC_HP_ELEC
+from technos.HP_COMP_SEAWATER_20M import HP_COMP_SEAWATER_20M
+from technos.HP_DEC_7k import HP_DEC_7k
+from technos.HP_DEC_FLOOR_7k import HP_DEC_FLOOR_7k
+from technos.CHP_WASTE_20M import CHP_WASTE_20M
 from technos.classes import techno
 
 model = pyo.ConcreteModel("Arran Islands Static")
@@ -23,7 +25,7 @@ The default scales are MW, MWh, Mpassenger (refer to energy scope data)
 
 model.carriers              = ["ELEC", "LTH", "HTH", "MP", "MG"]
 model.demand                = {"ELEC": 3026.709, "HTH": 9066.43, "LTH": 55, "MP": 3.39, "MG": 3.32}
-model.techno_files          = [PV, WT, BUS_ELEC, CAR_BEV, HP_COMP_SEAWATER_20, DEC_HP_ELEC] #edit this list to add more techno
+model.techno_files          = [PV, WT, BUS_ELEC, CAR_BEV, HP_COMP_SEAWATER_20M, HP_DEC_7k, HP_DEC_FLOOR_7k, CHP_WASTE_20M] #edit this list to add more techno
 model.techno_objects        = [file(techno) for file in model.techno_files]
 model.techno_vars           = {}
 model.debug                 = True #print results in the files

@@ -10,7 +10,7 @@ def CAR_BEV(techno):
               "capacity": 1.752,    # [Mpassenger km] (using 40 km/h as average speed because "A road network exists on each of the islands, and a speed limit of 50 km/h (31 mph) applies" and 8760h in a year)
               "land_use": 8}        # [m^2]
     CAR_BEV = techno(params, "CAR_BEV")
-    load_factor = 0.1  #(proportion of the year where the car is running)  #to modifiy because obviously the car doesn't run all the time, but it depend if everybody has his own car of if there is shared cars   
+    load_factor = 0.1  #(proportion of the year where the car is running)  #hypotetic, to modifiy because obviously the car doesn't run all the time, but it depend if everybody has his own car of if there is shared cars   
     occupacy_rate = 1.4    
     CAR_BEV.data_tech.loc["MP", "out"] = load_factor * CAR_BEV.capacity           # [Mp] (* occupacy_rate/5)   
     CAR_BEV.data_tech.loc["ELEC", "in"] = load_factor * CAR_BEV.capacity * 1e6/5 * 160/1e6    # [MWh/year]  - Source : https://ev-database.org/#sort:path~type~order=.rank~number~desc|price-checkbox-dropdown:pathGroup=.price_filter20-40|seats-checkbox-dropdown:pathGroup=.seats-5|range-slider-range:prev~next=0~1200|range-slider-acceleration:prev~next=2~23|range-slider-topspeed:prev~next=110~350|range-slider-battery:prev~next=10~200|range-slider-towweight:prev~next=0~2500|range-slider-fastcharge:prev~next=0~1500|paging:currentPage=0|paging:number=9
