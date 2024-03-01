@@ -72,23 +72,24 @@ plt.title('Monotone of Wind Power at 100m')
 plt.grid(True)
 plt.show()
 
-## LOAD FACTOR WIND ##
+## HISTOGRAM WIND ##
 
 # Sorting the DataFrame based on 'WS10m' column
 df_wind_100m_sorted = df.sort_values(by='WS10m', ascending=True).reset_index(drop=True)
 
-n_point = 27
+n_point = 1000
 wind_speeds = np.linspace(0,26,n_point)
-hours = np.zeros(n_point-1)
+hours = np.zeros(n_point)
+hours[0] = 0
 idx = 0
 for i in range(n_point-1):
     cnt = 0
     while (idx+cnt < 8760 and df_wind_100m_sorted['WS100m'][idx+cnt] <= wind_speeds[i+1]):
         cnt += 1
-    hours[i] = cnt
+    hours[i+1] = cnt
     idx += cnt   
    
-plt.scatter(wind_speeds[1:],hours)
+plt.scatter(wind_speeds,hours)
 plt.xlabel('Wind Speed at 100m (m/s)')
 plt.ylabel('Hours')
 plt.title('Histogram of Wind Speed at 100m')
@@ -97,7 +98,6 @@ plt.show()
 
 ## VESTAS 2MW ##
 def power_vestas_2MW(ws):
-    
     """
     Power[MW] to wind speed[m/s] curve of a Vestas 2MW
     https://en.wind-turbine-models.com/turbines/1001-vestas-v100-2.0"""
@@ -105,3 +105,22 @@ def power_vestas_2MW(ws):
     if ( 3 <= ws and ws < 12): return ws**2*2/(12**2)
     if (12 <= ws and ws < 22): return 2
     if 22 <= ws : return 0
+
+speeds = np.linspace(0,25,n_point)
+power = np.zeros(n_point)
+for i in range(len(speeds)):
+    power[i] = power_vestas_2MW(speeds[i])
+
+plt.scatter(speeds,power)
+plt.xlabel('Speed (m/s)')
+plt.ylabel('Power (MW)')
+plt.title('Power to speed Vestas 2MW')
+plt.grid(True)
+plt.show()
+
+## LOAD FACTOR WIND ##
+tot_energy = 0
+for i in range(n_point):
+    tot_energy += hours[i]*power[i]
+load_factor_wind = tot_energy/(8760*2)
+print("The wind load factor is:", load_factor_wind)   
