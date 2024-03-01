@@ -6,11 +6,14 @@ def CHP_WASTE_20M(techno):
     params = {"CAPEX": 178.66,      # [M€]
               "FOM": 5.18,          # [M€/y] 
               "VOM": 5e-4,          # [M€/MWh_e]          
-              "lifetime": 25,       # [years]    
+              "lifetime": 25,       # [years]
+              "capacity": 0,        # SEE BELOW 
               "capacity_e": 18.6,   # [MW_e]
               "capacity_h": 67.7,   # [MW_h]    to verify  
               "land_use": 3e4}      # [(m^2)]  (only the power plant)
     CHP_WASTE_20M = techno(params, "CHP_WASTE_20M")
+    CHP_WASTE_20M.capacity_e = params["capacity_e"]
+    CHP_WASTE_20M.capacity_h = params["capacity_h"]
     load_factor = 0.9 #hypotetic, to verify and change
     CHP_WASTE_20M.data_tech.loc["LTH", "out"] = load_factor * CHP_WASTE_20M.capacity_e * 8760  # [MWh_h/year]          
     CHP_WASTE_20M.data_tech.loc["ELEC", "out"] = load_factor * CHP_WASTE_20M.capacity_h * 8760 # [MWh_e/year]    
