@@ -7,7 +7,7 @@ def HP_COMP_SEAWATER_20(techno):
               "VOM": 0.00127,   # [M€/MWh]          
               "lifetime": 25,   # [years]    
               "capacity": 20,   # [MW]  
-              "land_use": 0.03} # [(m^2)/Wh]       
+              "land_use": 30} # [(m^2)/MWh]       
     HP_COMP_SEAWATER_20 = techno(params, "HP_COMP_SEAWATER_20")
     load_factor = 0.9 #to verify and change
     HP_COMP_SEAWATER_20.data_tech.loc["LTH", "out"] = load_factor * HP_COMP_SEAWATER_20.capacity * 8760 # [MWh_th/year]          
