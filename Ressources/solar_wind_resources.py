@@ -77,18 +77,8 @@ plt.show()
 # Sorting the DataFrame based on 'WS10m' column
 df_wind_100m_sorted = df.sort_values(by='WS10m', ascending=True).reset_index(drop=True)
 
-print(df_wind_100m_sorted)
-print(df_wind_100m_sorted['WS100m'][0])
-print(df_wind_100m_sorted['WS100m'][1])
-print(df_wind_100m_sorted['WS100m'][2])
-print(df_wind_100m_sorted['WS100m'][3])
-print(df_wind_100m_sorted['WS100m'][8756])
-print(df_wind_100m_sorted['WS100m'][8757])
-print(df_wind_100m_sorted['WS100m'][8758])
-print(df_wind_100m_sorted['WS100m'][8759])
 n_point = 27
 wind_speeds = np.linspace(0,26,n_point)
-print(wind_speeds)
 hours = np.zeros(n_point-1)
 idx = 0
 for i in range(n_point-1):
@@ -97,15 +87,10 @@ for i in range(n_point-1):
         cnt += 1
     hours[i] = cnt
     idx += cnt   
-print(hours)     
+   
 plt.scatter(wind_speeds[1:],hours)
 plt.xlabel('Wind Speed at 100m (m/s)')
 plt.ylabel('Hours')
 plt.title('Histogram of Wind Speed at 100m')
 plt.grid(True)
 plt.show()
-
-
-
-
-
