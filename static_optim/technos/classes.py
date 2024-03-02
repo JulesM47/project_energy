@@ -11,6 +11,7 @@ class techno():
         self.data_tech["unit"]=["MWh_e", "MWh_th", "MWh_th", "Mp-km", "Mt-km"]
         self.data_tech.set_index("index", inplace=True)
         self.data_tech.fillna(0.0, inplace=True)  
+        
 
 
     
@@ -20,9 +21,8 @@ class techno():
         self.lifetime   = params["lifetime"]    #years      - lifetime of the technology
         self.capacity   = params["capacity"]    #carrier unit - nominal capacity of the technology
         self.rate       = 0.07                  #default cost of capital or return on investment
-        self.capacity_carrier_name = params.get("capacity_carrier_name", "ELEC")     #default carrier name for capacity
-        self.annualized_cost = self.get_annualized_cost()                           #M€/year/carrier unit - annualized cost of the technology
-        #self.landUse = params["landUse"]        #m²         - land susrface used by the techno
+        self.annualized_cost = self.get_annualized_cost()    #M€/year/carrier unit - annualized cost of the technology
+        self.land_use = params.get("land_use",0)             #m²         - land susrface used by the techno
 
     def __str__(self) -> str:
         out  = "Techno: " + self.name + "\n"
@@ -39,4 +39,6 @@ class techno():
         POST: return the annualized cost of the techno computed from the Stockholm Environmental Institue definition : (https://leap.sei.org/help/Expressions/AnnualizedCost.htm)
         """
         CRF = self.rate/(1-(1+self.rate)**(-self.lifetime))
-        return self.CAPEX*CRF + self.FOM + self.VOM*self.data_tech["out"][self.capacity_carrier_name]
+        a =  self.CAPEX*CRF + self.FOM + self.VOM*self.data_tech["out"].sum()*self.capacity
+        print("Annualized cost of {} : {}".format(self.name, a))
+        return a

@@ -7,6 +7,7 @@ def PV(techno):
               "lifetime": 25,
               "capacity": 1}    #MW
 
+
     PV = techno(params, "PV")
     load_factor = np.full(8760,0.1188)        # Source : computation from europa.eu PVGIS tmy 
     PV.data_tech.loc["ELEC", "out"] = np.sum(load_factor)*PV.capacity    #MWh per year

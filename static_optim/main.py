@@ -16,6 +16,8 @@ from technos.HP_DEC_FLOOR_7k import HP_DEC_FLOOR_7k
 from technos.CHP_WASTE_20M import CHP_WASTE_20M
 from technos.classes import techno
 
+pd.set_option('future.no_silent_downcasting', True)
+
 model = pyo.ConcreteModel("Arran Islands Static")
 
 """
@@ -25,10 +27,13 @@ The default scales are MW, MWh, Mpassenger (refer to energy scope data)
 
 model.carriers              = ["ELEC", "LTH", "HTH", "MP", "MG"]
 model.demand                = {"ELEC": 3026.709, "LTH": 9066.43, "HTH": 55, "MP": 10.11, "MG": 7.33}
-model.techno_files          = [PV, WT, BUS_ELEC, CAR_BEV, HP_COMP_SEAWATER_20M, HP_DEC_7k, HP_DEC_FLOOR_7k, CHP_WASTE_20M] #edit this list to add more techno
+model.techno_files          = [PV, WT, BUS_ELEC, CAR_BEV, HP_DEC_7k, HP_DEC_FLOOR_7k] #edit this list to add more techno
+#don't add CHP --> multi output problem in annualized cost, COMP_SEAWATER_20M removed
 model.techno_objects        = [file(techno) for file in model.techno_files]
 model.techno_vars           = {}
-model.debug                 = True #print results in the files
+model.debug                 = True  #print results in the files
+model.mobility_mix          = {"CAR_BEV"    : [0.3,1], #choice min-max
+                               "BUS_ELEC"   : [0,0.8]} 
 
 # define_parameters(model) #unutilized for now
 define_variables(model)
@@ -41,4 +46,5 @@ solver.solve(model)
 print("\n =================== Model Print ===================\n")
 
 print_results(model)
-analysis(model)
+# analysis(model)
+# model.pprint()

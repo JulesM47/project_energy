@@ -7,7 +7,7 @@ def WT(techno):
               "FOM": 0.0126,        #M€/MW/y    
               "VOM": 0.00000135,    #M€/MWh
               "lifetime": 30,
-              "capacity": 3}        #MW     
+              "capacity": 1}        #MW     
     WT = techno(params, "WT")
     load_factor = 0.4811
     

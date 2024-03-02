@@ -11,9 +11,9 @@ def print_results(model):
     for i in range(len(model.techno_objects)):
         techno = model.techno_objects[i]
         n = model.techno_vars[techno.name]
-        data.append([techno.name, round(n, 5), round(techno.annualized_cost * n, 5)])
-
-    headers = ["Technology", "Number", "Total Cost [M€/year]"]
+        data.append([techno.name, round(n, 5), round(techno.annualized_cost * n, 5), round(n * techno.capacity, 2)])
+    # headers = ["Technology", "Number", "Total Cost [M€/year]"]
+    headers = ["Technology", "Capacity [carrier]", "Total Cost [M€/year]", "# Units"]
 
     table = tabulate(data, headers=headers, tablefmt='grid')
     model.tab_data = data

@@ -8,6 +8,7 @@ def define_constraints(model):
     POST : instantiate the constraints of the model from the parameter of each techno_object
     """
     set_carrier_constraints(model)
+    set_constraint_mobility_mix(model)
 
 
 def set_carrier_constraints(model):
@@ -23,9 +24,22 @@ def set_carrier_constraints(model):
     # for carrier in model.carriers:
     #     setattr(model, f"constraint_{carrier.lower()}", pyo.Constraint(rule=carrier_balance(model, carrier)))
 
+def set_constraint_mobility_mix(model):
+    """
+    PRE : takes a pyomo model containing a list of techno objects stored in a list accessible through model.techno_objects
+    POST: set a constraint model.mobility_mix for each carrier balance
+    """
+    for techno in model.techno_objects:
+        #extract the key and the bound from the mobility_mix dictionary if the techno is in the dictionary
+        bound = model.mobility_mix.get(techno.name, None)
+        if bound is None: continue
+        print("setting mobility mix constraint for {} between {} and {}".format(techno.name, bound[0], bound[1]))
+        var = model.techno_vars[techno.name]
+        output = techno.data_tech.loc["MP"]["out"]
+        setattr(model, f"constraint_mobility_mix_{techno.name}_lower", pyo.Constraint(expr=var*output >= bound[0]*model.demand["MP"]))
+        setattr(model, f"constraint_mobility_mix_{techno.name}_upper", pyo.Constraint(expr=var*output <= bound[1]*model.demand["MP"]))
 
-        
-        
+
 
 def carrier_balance(model, carrier):
     """
