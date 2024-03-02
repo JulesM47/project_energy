@@ -9,9 +9,9 @@ def WT(techno):
               "lifetime": 30,
               "capacity": 3}        #MW     
     WT = techno(params, "WT")
-    load_factor = np.full(8760,0.4811)
+    load_factor = 0.4811
     
-    WT.data_tech.loc["ELEC", "out"] = WT.capacity * load_factor    #i think it's not really logical to apply a load factor on a power
+    WT.data_tech.loc["ELEC", "out"] = WT.capacity * load_factor * 8760
 
     return WT 
 

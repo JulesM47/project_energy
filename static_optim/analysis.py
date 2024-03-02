@@ -12,7 +12,6 @@ def print_results(model):
         techno = model.techno_objects[i]
         n = model.techno_vars[techno.name]
         data.append([techno.name, round(n, 5), round(techno.annualized_cost * n, 5)])
-    data.append( ["TOTAL", "-", sum([d[2] for d in data])] )
 
     headers = ["Technology", "Number", "Total Cost [M€/year]"]
 
@@ -31,6 +30,7 @@ def analysis(model):
 
 def piechart_costs(model):
     fig, ax = plt.subplots()
-    ax.pie([row[1] for row in model.tab_data[:-1]], labels=[row[0] for row in model.tab_data[:-1]], autopct='%1.1f%%')
+    index_nonnull = [i for i in range(len(model.tab_data)) if model.tab_data[i][1] != 0]
+    ax.bar([model.tab_data[i][0] for i in index_nonnull], [model.tab_data[i][1] for i in index_nonnull])
     plt.title("Annualized costs")
     plt.show()
