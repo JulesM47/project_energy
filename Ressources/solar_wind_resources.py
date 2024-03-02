@@ -102,7 +102,7 @@ def power_vestas_2MW(ws):
     Power[MW] to wind speed[m/s] curve of a Vestas 2MW
     https://en.wind-turbine-models.com/turbines/1001-vestas-v100-2.0"""
     if ws < 3: return 0
-    if ( 3 <= ws and ws < 12): return ws**2*2/(12**2)
+    if ( 3 <= ws and ws < 12): return ws**3*2/(12**3)
     if (12 <= ws and ws < 22): return 2
     if 22 <= ws : return 0
 
