@@ -99,12 +99,22 @@ plt.show()
 ## VESTAS 2MW ##
 def power_vestas_2MW(ws):
     """
-    Power[MW] to wind speed[m/s] curve of a Vestas 2MW
+    Power[MW] to wind speed[m/s] curve of a Vestas V
     https://en.wind-turbine-models.com/turbines/1001-vestas-v100-2.0"""
     if ws < 3: return 0
     if ( 3 <= ws and ws < 12): return ws**3*2/(12**3)
     if (12 <= ws and ws < 22): return 2
     if 22 <= ws : return 0
+
+def power_vestas_V120_2_2(ws):
+    """
+    PRE : ws is a numpy array of wind speeds
+    POST: Computes the power yielded by a 120-2.2 MW™ IEC IIB/IEC depending on the wind speed - liam
+    https://www.vestas.com/en/products/2-mw-platform
+    https://en.wind-turbine-models.com/turbines/1815-vestas-v120-2.2    
+    """
+    return np.where(ws < 3, 0, np.where(ws < 9.4, 2.2*(ws/9.4)**3, 2.2))
+
 
 speeds = np.linspace(0,25,n_point)
 power = np.zeros(n_point)
@@ -123,4 +133,9 @@ tot_energy = 0
 for i in range(n_point):
     tot_energy += hours[i]*power[i]
 load_factor_wind = tot_energy/(8760*2)
-print("The wind load factor is:", load_factor_wind)   
+print("The wind load factor is:", load_factor_wind)  
+
+#load factor 
+power = power_vestas_V120_2_2(np.array(df_wind_100m_sorted['WS100m']))
+load_factor = sum(power)/8760/2.2
+print("V120-2.2MW load factor:", load_factor)
