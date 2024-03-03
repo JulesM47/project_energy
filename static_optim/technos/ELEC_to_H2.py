@@ -10,7 +10,7 @@ def ELEC_to_H2(techno):
     ELEC_to_H2 = techno(params, "ELEC_to_H2")
 
     efficiency = 50                     # [kWh/kg]
-    ELEC_to_H2.data_tech.loc["ELEC", "in"]  = 100 * 365 * 50    # [MWh_e/year]
+    ELEC_to_H2.data_tech.loc["ELEC", "in"]  = 100 * 365 * 50e-3    # [MWh_e/year]
     ELEC_to_H2.data_tech.loc["H2", "out"]   = 100 * 365         # [kg/year]
 
     return ELEC_to_H2

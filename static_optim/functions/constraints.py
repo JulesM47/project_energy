@@ -9,6 +9,7 @@ def define_constraints(model):
     """
     set_carrier_constraints(model)
     set_constraint_mobility_mix(model)
+    set_constraint_mobility_between_islands(model)
 
 
 def set_carrier_constraints(model):
@@ -40,6 +41,13 @@ def set_constraint_mobility_mix(model):
         setattr(model, f"constraint_mobility_mix_{techno.name}_lower", pyo.Constraint(expr=var*output >= bound[0]*model.demand["MP"]))
         setattr(model, f"constraint_mobility_mix_{techno.name}_upper", pyo.Constraint(expr=var*output <= bound[1]*model.demand["MP"]))
 
+def set_constraint_mobility_between_islands(model):
+    """
+    PRE: takes a pyomo model containing a list of techno objects stored in a list accessible through model.techno_objects
+    POST: set the number of boats to 1
+    """
+    var = model.techno_vars["BOAT_H2"]
+    setattr(model, f"constraint_mobility_between_islands_Boat", pyo.Constraint(expr=var >= 1))
 
 
 def carrier_balance(model, carrier):
