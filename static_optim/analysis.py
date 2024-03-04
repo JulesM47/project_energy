@@ -11,9 +11,10 @@ def print_results(model):
     for i in range(len(model.techno_objects)):
         techno = model.techno_objects[i]
         n = model.techno_vars[techno.name]
-        data.append([techno.name, round(n, 5), round(techno.annualized_cost * n, 5), round(n * techno.capacity, 2)])
-    # headers = ["Technology", "Number", "Total Cost [M€/year]"]
-    headers = ["Technology", "Capacity [carrier]", "Total Cost [M€/year]", "# Units"]
+        data.append([techno.name, round(n * techno.capacity, 2), round(techno.annualized_cost * n, 5)])
+        #data.append([techno.name, round(n, 5), round(techno.annualized_cost * n, 5), round(n * techno.capacity, 2)])
+    headers = ["Technology", "Installed capacity", "Total Cost [M€/year]"]
+    # headers = ["Technology", "# Units", "Total Cost [M€/year]", "Capacity [carrier]" ]
 
     table = tabulate(data, headers=headers, tablefmt='grid')
     model.tab_data = data
@@ -30,7 +31,7 @@ def analysis(model):
 
 def piechart_costs(model):
     fig, ax = plt.subplots()
-    index_nonnull = [i for i in range(len(model.tab_data)) if model.tab_data[i][1] != 0]
-    ax.bar([model.tab_data[i][0] for i in index_nonnull], [model.tab_data[i][1] for i in index_nonnull])
+    index_nonnull = [i for i in range(len(model.tab_data)) if model.tab_data[i][2] != 0]
+    ax.bar([model.tab_data[i][0] for i in index_nonnull], [model.tab_data[i][2] for i in index_nonnull])
     plt.title("Annualized costs")
     plt.show()

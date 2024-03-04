@@ -19,7 +19,7 @@ def set_carrier_constraints(model):
     # """
     model.elec_balance = pyo.Constraint(rule=carrier_balance(model, "ELEC"))
     model.lth_balance  = pyo.Constraint(rule=carrier_balance(model, "LTH"))
-    # model.hth_balance  = pyo.Constraint(rule=carrier_balance(model, "HTH"))
+    model.hth_balance  = pyo.Constraint(rule=carrier_balance(model, "HTH"))
     model.mp_balance   = pyo.Constraint(rule=carrier_balance(model, "MP"))
     # model.mg_balance   = pyo.Constraint(rule=carrier_balance(model, "MG"))
     model.h2_balance   = pyo.Constraint(rule=carrier_balance(model, "H2"))
@@ -58,8 +58,12 @@ def carrier_balance(model, carrier):
     demand  = model.demand[carrier]
     supply  = 0
     for techno in model.techno_objects:
-        supply += techno.data_tech.loc[carrier]["out"]*model.techno_vars[techno.name]
-        demand += techno.data_tech.loc[carrier]["in"]*model.techno_vars[techno.name]
+        tech_out = techno.data_tech.loc[carrier]["out"]
+        tech_in  = techno.data_tech.loc[carrier]["in"]
+        if tech_out != 0:
+            supply += tech_out*model.techno_vars[techno.name]
+        if tech_in != 0:
+            demand += tech_in*model.techno_vars[techno.name]
 
     if model.debug : print("{} balance : supply = {} | demand = {} \n".format(carrier, supply, demand))
     return demand == supply
