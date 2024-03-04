@@ -9,7 +9,7 @@ def PV(techno):
 
 
     PV = techno(params, "PV")
-    load_factor = np.full(8760,0.1188)        # Source : computation from europa.eu PVGIS tmy 
+    load_factor = np.full(8760,0.1118)        # Source : computation from europa.eu PVGIS tmy 
     PV.data_tech.loc["ELEC", "out"] = np.sum(load_factor)*PV.capacity    #MWh per year
 
     return PV
