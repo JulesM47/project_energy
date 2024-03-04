@@ -2,8 +2,8 @@ def HP_DEC_7k(techno):
     #creating a Heat pump, Ground source - single-family house - existing building, 
 
     # Source : https://ens.dk/en/our-services/projections-and-models/technology-data/technology-data-individual-heating-plants
-    params = {"CAPEX": 0.01451, # [M€]
-              "FOM": 0.000287,  # [M€/y] 
+    params = {"CAPEX": 0.01378, # [M€]
+              "FOM": 203,  # [M€/y] 
               "VOM": 0,         # [M€]          
               "lifetime": 20,   # [years]    
               "capacity": 0.007,# [MW]  
