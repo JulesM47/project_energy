@@ -4,19 +4,20 @@ def CHP_STIRLING_BIOMASS_40k(techno):
     ### WARNING !!!!### We need the waste disponibility on the island
 
     # Source : https://ens.dk/en/our-services/projections-and-models/technology-data/technology-data-generation-electricity-and
-    params = {"CAPEX": 0.1616,      # [M€]
-              "FOM": 1.3611e-3,          # [M€/y] 
+    params = {"CAPEX": 0.1616,          # [M€]
+              "FOM": 1.3611e-3,         # [M€/y] 
               "VOM": 2.233e-5,          # [M€/MWh_e]          
-              "lifetime": 15,       # [years]
-              "capacity": [0.04, 0.12],        # SEE BELOW 
-              "capacity_e": 0.04,   # [MW_e]
-              "capacity_h": 0.12,   # [MW_h]    to verify  
+              "lifetime": 15,           # [years]
+              "capacity": [0.04, 0.12], # SEE BELOW 
+              "capacity_e": 0.04,       # [MW_e]
+              "capacity_h": 0.12,       # [MW_h]    to verify  
               "capacity_unit": ["MW_e", "MW_th"],
               "land_use": 1.04}      # [(m^2)]  (only the engine)
     CHP_STIRLING_BIOMASS_40k = techno(params, "CHP_STIRLING_BIOMASS_40k")
     CHP_STIRLING_BIOMASS_40k.capacity_e = params["capacity_e"]
     CHP_STIRLING_BIOMASS_40k.capacity_h = params["capacity_h"]
-    load_factor = 0.931 
+    load_factor = 0.931
+    CHP_STIRLING_BIOMASS_40k.waste_conso.loc["Food Waste", "in"] =  load_factor * CHP_STIRLING_BIOMASS_40k.capacity_e * 8760 * (100/20) # [MWh_i/year]
     CHP_STIRLING_BIOMASS_40k.data_tech.loc["LTH", "out"] = load_factor * CHP_STIRLING_BIOMASS_40k.capacity_e * 8760  # [MWh_h/year]          
     CHP_STIRLING_BIOMASS_40k.data_tech.loc["ELEC", "out"] = load_factor * CHP_STIRLING_BIOMASS_40k.capacity_h * 8760 # [MWh_e/year]    
     return CHP_STIRLING_BIOMASS_40k

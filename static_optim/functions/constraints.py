@@ -10,6 +10,7 @@ def define_constraints(model):
     set_carrier_constraints(model)
     set_constraint_mobility_mix(model)
     set_constraint_mobility_between_islands(model)
+    set_constraint_input_waste(model)
 
 
 def set_carrier_constraints(model):
@@ -17,12 +18,12 @@ def set_carrier_constraints(model):
     PRE : takes a pyomo model containing a list of techno objects stored in a list accessible through model.techno_objects
     POST: set a constraint model.carrier_balance for each carrier balance
     # """
-    model.elec_balance = pyo.Constraint(rule=carrier_balance(model, "ELEC"))
-    model.lth_balance  = pyo.Constraint(rule=carrier_balance(model, "LTH"))
-    model.hth_balance  = pyo.Constraint(rule=carrier_balance(model, "HTH"))
-    model.mp_balance   = pyo.Constraint(rule=carrier_balance(model, "MP"))
+    model.elec_balance  = pyo.Constraint(rule=carrier_balance(model, "ELEC"))
+    model.lth_balance   = pyo.Constraint(rule=carrier_balance(model, "LTH"))
+    model.hth_balance   = pyo.Constraint(rule=carrier_balance(model, "HTH"))
+    model.mp_balance    = pyo.Constraint(rule=carrier_balance(model, "MP"))
     # model.mg_balance   = pyo.Constraint(rule=carrier_balance(model, "MG"))
-    model.h2_balance   = pyo.Constraint(rule=carrier_balance(model, "H2"))
+    model.h2_balance    = pyo.Constraint(rule=carrier_balance(model, "H2"))
     # for carrier in model.carriers:
     #     setattr(model, f"constraint_{carrier.lower()}", pyo.Constraint(rule=carrier_balance(model, carrier)))
 
@@ -49,6 +50,9 @@ def set_constraint_mobility_between_islands(model):
     var = model.techno_vars["BOAT_H2"]
     setattr(model, f"constraint_mobility_between_islands_Boat", pyo.Constraint(expr=var >= 1))
 
+def set_constraint_input_waste(model):
+    model.max_food_w    = pyo.Constraint(rule=maxOrganic(model, "Food Waste"))
+    model.max_paper_w   = pyo.Constraint(rule=maxOrganic(model, "Paper/cardboard"))
 
 def carrier_balance(model, carrier):
     """
@@ -61,9 +65,18 @@ def carrier_balance(model, carrier):
         tech_out = techno.data_tech.loc[carrier]["out"]
         tech_in  = techno.data_tech.loc[carrier]["in"]
         if tech_out != 0:
-            supply += tech_out*model.techno_vars[techno.name]
+            supply += tech_out*model.techno_vars[techno.name] 
         if tech_in != 0:
             demand += tech_in*model.techno_vars[techno.name]
 
     if model.debug : print("{} balance : supply = {} | demand = {} \n".format(carrier, supply, demand))
     return demand == supply
+
+def maxOrganic(model, waste_in_type):
+    demand  = 0
+    supply  = model.available_inputs[waste_in_type]
+    for techno in model.techno_objects:
+        tech_in = techno.waste_conso.loc[waste_in_type]["in"]
+        if tech_in != 0:
+            demand += tech_in*model.techno_vars[techno.name]
+    return demand <= supply

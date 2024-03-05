@@ -12,7 +12,10 @@ class techno():
         self.data_tech.set_index("index", inplace=True)
         self.data_tech.fillna(0.0, inplace=True)  
         
-
+        self.waste_conso = pd.DataFrame(columns=["index", "in"])
+        self.waste_conso["index"] = ["Food Waste", "Paper/cardboard"]
+        self.waste_conso.set_index("index", inplace=True)
+        self.waste_conso.fillna(0.0, inplace=True)
 
     
         self.CAPEX      = params["CAPEX"]       #M€/MW      - nominal investement comprising the cost of the equipment, installation/development, grid connection, rent of land, compensation etc...
