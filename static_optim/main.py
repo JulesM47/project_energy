@@ -21,7 +21,7 @@ from technos.H2_IND_BOILER import H2_IND_BOILER
 from technos.classes import techno
 #============================= files import =================================
 
-pd.set_option('future.no_silent_downcasting', True)
+#pd.set_option('future.no_silent_downcasting', True)
 
 model = pyo.ConcreteModel("Arran Islands Static")
 
