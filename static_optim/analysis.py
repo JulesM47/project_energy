@@ -18,16 +18,18 @@ def print_results(model):
         #data.append([techno.name, round(n, 5), round(techno.annualized_cost * n, 5), round(n * techno.capacity, 2)])
     headers = ["Technology", "Installed capacity", "Total Cost [M€/year]"]
     # headers = ["Technology", "# Units", "Total Cost [M€/year]", "Capacity [carrier]" ]
-
+    total_cost = sum([row[2] for row in data])
     table = tabulate(data, headers=headers, tablefmt='grid')
     model.tab_data = data
     model.tab_headers = headers
     print(table)
+    print("Total cost: ", round(total_cost, 2), " M€/year")
+
 
 
 
 def analysis(model):
-    print("Analysis")
+    print("=================== Model Print ===================")
     sns.set_palette("Set2")
     piechart_costs(model)
 
