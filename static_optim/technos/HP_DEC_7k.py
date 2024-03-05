@@ -7,6 +7,7 @@ def HP_DEC_7k(techno):
               "VOM": 0,         # [M€]          
               "lifetime": 20,   # [years]    
               "capacity": 0.007,# [MW]  
+              "capacity_unit": "MW_th",
               "land_use": 0.3}  # [(m^2)]   hypotetic    
     HP_DEC_7k = techno(params, "HP_DEC_7k")
     load_factor = 0.7 # hypotetic, to verify and change

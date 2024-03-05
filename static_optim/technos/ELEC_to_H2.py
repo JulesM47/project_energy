@@ -5,7 +5,8 @@ def ELEC_to_H2(techno):
               "FOM": 0.02 * 0.1235,     #M€/MW/y    
               "VOM": 0,                 #M€/MWh
               "lifetime": 10,
-              "capacity": 100}          #kg_H2/day
+              "capacity": 100,          #kg_H2/day
+              "capacity_unit": "kg_H2/day"}          
 
     ELEC_to_H2 = techno(params, "ELEC_to_H2")
 

@@ -20,6 +20,7 @@ class techno():
         self.FOM        = params["FOM"]         #M€/MW/year - yearly fixed operation and maintenance costs
         self.lifetime   = params["lifetime"]    #years      - lifetime of the technology
         self.capacity   = params["capacity"]    #carrier unit - nominal capacity of the technology
+        self.capacity_unit = params["capacity_unit"]
         self.rate       = 0.07                  #default cost of capital or return on investment
         self.annualized_cost = self.get_annualized_cost()    #M€/year/carrier unit - annualized cost of the technology
         self.land_use = params.get("land_use",0)             #m²         - land susrface used by the techno
@@ -39,6 +40,6 @@ class techno():
         POST: return the annualized cost of the techno computed from the Stockholm Environmental Institue definition : (https://leap.sei.org/help/Expressions/AnnualizedCost.htm)
         """
         CRF = self.rate/(1-(1+self.rate)**(-self.lifetime))
-        a =  self.CAPEX*CRF + self.FOM + self.VOM*self.data_tech["out"].sum()*self.capacity
+        a =  self.CAPEX*CRF + self.FOM + self.VOM*self.data_tech["out"].sum()
         print("Annualized cost of {} : {}".format(self.name, a))
         return a

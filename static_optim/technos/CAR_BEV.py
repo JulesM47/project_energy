@@ -8,6 +8,7 @@ def CAR_BEV(techno):
               "VOM": 0,             # no good data finding 
               "lifetime": 15,       # [years] -Source : https://blog.evbox.com/ev-battery-longevity
               "capacity": 1.752,    # [Mpassenger km] (using 40 km/h as average speed because "A road network exists on each of the islands, and a speed limit of 50 km/h (31 mph) applies" and 8760h in a year)
+              "capacity_unit": "Mpassenger . km",
               "land_use": 8}        # [m^2]
     CAR_BEV = techno(params, "CAR_BEV")
     load_factor = 0.1  #(proportion of the year where the car is running)  #hypotetic, to modifiy because obviously the car doesn't run all the time, but it depend if everybody has his own car of if there is shared cars   

@@ -7,9 +7,10 @@ def CHP_WASTE_20M(techno):
               "FOM": 5.18,          # [M€/y] 
               "VOM": 5e-4,          # [M€/MWh_e]          
               "lifetime": 25,       # [years]
-              "capacity": 0,        # SEE BELOW 
+              "capacity": [18.6, 67.7], # SEE BELOW 
               "capacity_e": 18.6,   # [MW_e]
-              "capacity_h": 67.7,   # [MW_h]    to verify  
+              "capacity_h": 67.7,   # [MW_h]    to verify 
+              "capacity_unit": ["MW_e", "MW_th"], 
               "land_use": 3e4}      # [(m^2)]  (only the power plant)
     CHP_WASTE_20M = techno(params, "CHP_WASTE_20M")
     CHP_WASTE_20M.capacity_e = params["capacity_e"]

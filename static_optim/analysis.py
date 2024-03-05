@@ -11,7 +11,10 @@ def print_results(model):
     for i in range(len(model.techno_objects)):
         techno = model.techno_objects[i]
         n = model.techno_vars[techno.name]
-        data.append([techno.name, round(n * techno.capacity, 2), round(techno.annualized_cost * n, 5)])
+        if type(techno.capacity) != list:
+            data.append([techno.name, str(round(n * techno.capacity, 2)) + techno.capacity_unit, round(techno.annualized_cost * n, 5)])
+        else:
+            data.append([techno.name, [str(round(n * techno.capacity[i], 2)) + techno.capacity_unit[i] for i in range(len(techno.capacity))], round(techno.annualized_cost * n, 5)])
         #data.append([techno.name, round(n, 5), round(techno.annualized_cost * n, 5), round(n * techno.capacity, 2)])
     headers = ["Technology", "Installed capacity", "Total Cost [M€/year]"]
     # headers = ["Technology", "# Units", "Total Cost [M€/year]", "Capacity [carrier]" ]
