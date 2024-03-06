@@ -39,7 +39,8 @@ model.techno_objects        = [file(techno) for file in model.techno_files]
 model.techno_vars           = {}
 model.debug                 = True  #print results in the files
 model.mobility_mix          = {"CAR_BEV"    : [0.3,1], #choice min-max
-                               "BUS_ELEC"   : [0,0.8]} 
+                               "BUS_ELEC"   : [0,0.8],
+                               "BIKE_ELEC"  : [0.0, 0.3]} # 30% of bike UK      source : https://discerningcyclist.com/bicycle-usage-statistics-by-country/
 
 define_variables(model)
 define_constraints(model)
