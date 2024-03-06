@@ -3,7 +3,7 @@ def BIKE_ELEC(techno):
     # 250W
 
     params = {"CAPEX": 0.002,                       # [M€]                                                        source : https://www.marketsandmarkets.com/Market-Reports/electric-bike-market-110827400.html
-              "FOM": 0.00045,                       # [M€]                                                        source : https://bikelvr.com/bikes/e-bikes/maintenance-costs-for-an-electric-bike/
+              "FOM": 0.0004,                       # [M€]                                                        source : https://bikelvr.com/bikes/e-bikes/maintenance-costs-for-an-electric-bike/
               "VOM": 0,                             # [M€]
               "lifetime": 4,                        # [years]                                                     source : https://bikelvr.com/bikes/e-bikes/maintenance-costs-for-an-electric-bike/#ebike-lifespan-and-replacement-parts
               "capacity": 0.219,                    # [Mpassenger km]  passenger * km/h * h = 1 * 25 * 8760       source : https://www.welovecycling.com/wide/2022/01/20/what-you-need-to-know-before-riding-an-e-bike-in-europe/
