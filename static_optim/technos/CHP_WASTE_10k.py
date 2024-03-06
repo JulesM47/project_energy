@@ -2,15 +2,15 @@ def CHP_WASTE_10k(techno):
     #creating a 10kW Waste CHP 
 
     # Source : https://www.reseau-pwdr.be/sites/default/files/140714_carnet_biomethanisation_agricole.pdf https://www.ale08.org/L-experience-de-la.html
-    params = {"CAPEX": 0.15,      # [M€]
-              "FOM": 0.0225,          # [M€/y] 
-              "VOM": 2.5e-5,          # [M€/MWh_e]          
-              "lifetime": 25,       # [years]
-              "capacity": [0.01, 0.033], # SEE BELOW 
-              "capacity_e": 0.01,   # [MW_e]
-              "capacity_h": 0.033,   # [MW_h]    to verify 
+    params = {"CAPEX": 0.135,            # [M€]
+              "FOM": 0.018,            # [M€/y] 
+              "VOM": 2.5e-5,            # [M€/MWh_e]          
+              "lifetime": 25,           # [years]
+              "capacity": [0.01, 0.033],# SEE BELOW 
+              "capacity_e": 0.01,       # [MW_e]
+              "capacity_h": 0.033,      # [MW_h]    to verify 
               "capacity_unit": ["MW_e", "MW_th"], 
-              "land_use": 2e2}      # [(m^2)]  (only the power plant)
+              "land_use": 2e2}      # [(m^2)]  
     
     CHP_WASTE_10k = techno(params, "CHP_WASTE_10k")
     CHP_WASTE_10k.capacity_e = params["capacity_e"]
