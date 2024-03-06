@@ -31,12 +31,25 @@ def print_results(model):
 def analysis(model):
     print("=================== Model Print ===================")
     sns.set_palette("Set2")
-    piechart_costs(model)
+    barchart_costs(model)
 
 
-def piechart_costs(model):
+def barchart_costs(model):
     fig, ax = plt.subplots()
     index_nonnull = [i for i in range(len(model.tab_data)) if model.tab_data[i][2] != 0]
-    ax.bar([model.tab_data[i][0] for i in index_nonnull], [model.tab_data[i][2] for i in index_nonnull])
+    # ax.bar([model.tab_data[i][0] for i in index_nonnull], [model.tab_data[i][2] for i in index_nonnull])
+    #plot each bar with a different color
+    legend_labels = []
+    for i in index_nonnull:
+        ax.bar(model.tab_data[i][0], model.tab_data[i][2], label=model.tab_data[i][0])
+        #make sure the label is readeable, if needed split it on 2 lines
+        if len(model.tab_data[i][0]) > 10:
+            legend_labels.append(model.tab_data[i][0][:10] + "\n" + model.tab_data[i][0][10:])
+        else:
+            legend_labels.append(model.tab_data[i][0])
+        # legend_labels.append(model.tab_data[i][0])
     plt.title("Annualized costs")
+    # plt.legend(labels = legend_labels, loc="upper right")
     plt.show()
+
+

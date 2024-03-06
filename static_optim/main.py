@@ -39,10 +39,7 @@ model.techno_vars           = {}
 model.debug                 = True  #print results in the files
 model.mobility_mix          = {"CAR_BEV"    : [0.3,1], #choice min-max
                                "BUS_ELEC"   : [0,0.8]} 
-model.waste_inputs          = ["Food Waste", "Paper/cardboard"]
-model.available_inputs      = {"Food Waste": 986, "Paper/cardboard": 2073} # in MWh (food waste in biomethanisation, paper/cardboard to burn)
 
-# define_parameters(model) #unutilized for now
 define_variables(model)
 define_constraints(model)
 define_objective(model)

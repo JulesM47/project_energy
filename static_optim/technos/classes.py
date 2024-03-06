@@ -12,10 +12,10 @@ class techno():
         self.data_tech.set_index("index", inplace=True)
         self.data_tech.fillna(0.0, inplace=True)  
         
-        self.waste_conso = pd.DataFrame(columns=["index", "in"])
-        self.waste_conso["index"] = ["Food Waste", "Paper/cardboard"]
-        self.waste_conso.set_index("index", inplace=True)
-        self.waste_conso.fillna(0.0, inplace=True)
+        # self.waste_conso = pd.DataFrame(columns=["index", "in"])
+        # self.waste_conso["index"] = ["Food Waste", "Paper/cardboard"]
+        # self.waste_conso.set_index("index", inplace=True)
+        # self.waste_conso.fillna(0.0, inplace=True)
 
     
         self.CAPEX      = params["CAPEX"]       #M€/MW      - nominal investement comprising the cost of the equipment, installation/development, grid connection, rent of land, compensation etc...
@@ -27,14 +27,15 @@ class techno():
         self.rate       = 0.07                  #default cost of capital or return on investment
         self.annualized_cost = self.get_annualized_cost()    #M€/year/carrier unit - annualized cost of the technology
         self.land_use = params.get("land_use",0)             #m²         - land susrface used by the techno
+        self.other_params = {}  #a dictionnary containing all other parameters that could be useful for the techno
 
     def __str__(self) -> str:
-        out  = "Techno: " + self.name + "\n"
-        out += "CAPEX: " + str(self.CAPEX) + "\n"
-        out += "FOM: " + str(self.FOM) + "\n"
-        out += "VOM: " + str(self.VOM) + "\n"
-        out += "lifetime: " + str(self.lifetime) + "\n"
-        out += "data_tech: \n" + str(self.data_tech) + "\n"
+        out  = "Techno: "       + self.name             + "\n"
+        out += "CAPEX: "        + str(self.CAPEX)       + "\n"
+        out += "FOM: "          + str(self.FOM)         + "\n"
+        out += "VOM: "          + str(self.VOM)         + "\n"
+        out += "lifetime: "     + str(self.lifetime)    + "\n"
+        out += "data_tech: \n"  + str(self.data_tech)   + "\n"
         return out
     
     def get_annualized_cost(self):
