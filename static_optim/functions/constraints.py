@@ -77,7 +77,7 @@ def maxOrganic(model, waste_in_type):
     demand  = 0
     supply  = available_inputs[waste_in_type]
     for techno in model.techno_objects:
-        if techno.name in ["CHP_STIRLING_BIOMASS_40k", "CHP_WASTE_20M"]: #add other biomass users if needed
+        if techno.name in ["CHP_STIRLING_BIOMASS_40k", "CHP_WASTE_8M"]: #add other biomass users if needed
             demand += techno.data_tech.loc["ELEC"]["out"]*model.techno_vars[techno.name]*techno.other_params["factor_elec_to_waste"]
     return demand <= supply
 
