@@ -38,7 +38,7 @@ model.demand                = {"ELEC": 3026.709, "LTH": 9066.43, "HTH": 55, "MP"
 model.techno_files          = [PV, WT, BUS_ELEC, CAR_BEV, HP_DEC_7k, BIKE_ELEC, HP_DEC_FLOOR_7k,CHP_STIRLING_BIOMASS_40k, CHP_WASTE_8M, CHP_WASTE_10k, BOAT_H2, ELEC_to_H2, H2_IND_BOILER] #edit this list to add more techno
 model.techno_objects        = [file(techno) for file in model.techno_files]
 model.techno_vars           = {}
-model.debug                 = True  #print results in the files
+model.debug                 = False  #print results in the files
 model.mobility_mix          = {"CAR_BEV"    : [0.3,1], #choice min-max
                                "BUS_ELEC"   : [0,0.8],
                                "BIKE_ELEC"  : [0.0, 0.3]} # 30% of bike UK      source : https://discerningcyclist.com/bicycle-usage-statistics-by-country/
