@@ -1,5 +1,5 @@
 def CHP_WASTE_8M(techno):
-    #creating a 20MW Waste CHP 
+    #creating a 8MW Waste CHP 
 
     # Source : https://ens.dk/en/our-services/projections-and-models/technology-data/technology-data-generation-electricity-and
     params = {"CAPEX": 87.56,      # [M€]
