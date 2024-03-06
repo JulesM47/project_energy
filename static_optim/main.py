@@ -21,6 +21,7 @@ from technos.BOAT_H2 import BOAT_H2
 from technos.ELEC_to_H2 import ELEC_to_H2
 from technos.H2_IND_BOILER import H2_IND_BOILER
 from technos.BIKE_ELEC import BIKE_ELEC
+from technos.LIGHT_EV_TRUCK import LIGHT_EV_TRUCK
 from technos.classes import techno
 #============================= files import =================================
 
@@ -35,7 +36,7 @@ The default scales are MW, MWh, Mpassenger (refer to energy scope data)
 
 model.carriers              = ["ELEC", "LTH", "HTH", "MP", "MG"]
 model.demand                = {"ELEC": 3026.709, "LTH": 9066.43, "HTH": 55, "MP": 10.11, "MG": 7.33, "H2": 0}
-model.techno_files          = [PV, WT, BUS_ELEC, CAR_BEV, HP_DEC_7k, BIKE_ELEC, HP_DEC_FLOOR_7k,CHP_STIRLING_BIOMASS_40k, CHP_WASTE_8M, CHP_WASTE_10k, BOAT_H2, ELEC_to_H2, H2_IND_BOILER] #edit this list to add more techno
+model.techno_files          = [PV, WT, BUS_ELEC, CAR_BEV, HP_DEC_7k, BIKE_ELEC, HP_DEC_FLOOR_7k,CHP_STIRLING_BIOMASS_40k, CHP_WASTE_8M, CHP_WASTE_10k, BOAT_H2, ELEC_to_H2, H2_IND_BOILER, LIGHT_EV_TRUCK]
 model.techno_objects        = [file(techno) for file in model.techno_files]
 model.techno_vars           = {}
 model.debug                 = False  #print results in the files
