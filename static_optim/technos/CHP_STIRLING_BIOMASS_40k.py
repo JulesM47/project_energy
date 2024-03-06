@@ -1,4 +1,4 @@
-def CHP_STIRLING_WASTE_40k(techno):
+def CHP_STIRLING_BIOMASS_40k(techno):
     ### 
     #creating a Stirling engine - back pressure - biomass - medium  
     # SOURCE: https://backend.orbit.dtu.dk/ws/portalfiles/portal/4544497/Niels.pdf
@@ -15,12 +15,12 @@ def CHP_STIRLING_WASTE_40k(techno):
               "capacity_unit": ["MW_e", "MW_th"],
               "land_use": 1.04}      # [(m^2)]       (only the engine)
     
-    CHP_STIRLING_WASTE_40k            = techno(params, "CHP_STIRLING_WASTE_40k")
-    CHP_STIRLING_WASTE_40k.capacity_e = params["capacity_e"]
-    CHP_STIRLING_WASTE_40k.capacity_h = params["capacity_h"]
+    CHP_STIRLING_BIOMASS_40k            = techno(params, "CHP_STIRLING_BIOMASS_40k")
+    CHP_STIRLING_BIOMASS_40k.capacity_e = params["capacity_e"]
+    CHP_STIRLING_BIOMASS_40k.capacity_h = params["capacity_h"]
     load_factor = 0.931 #max
-    CHP_STIRLING_WASTE_40k.other_params = {"factor_elec_to_waste": 100/22}
+    CHP_STIRLING_BIOMASS_40k.other_params = {"factor_elec_to_waste": 100/22}
 
-    CHP_STIRLING_WASTE_40k.data_tech.loc["LTH", "out"]    = load_factor * CHP_STIRLING_WASTE_40k.capacity_h * 8760 # [MWh_h/year]          
-    CHP_STIRLING_WASTE_40k.data_tech.loc["ELEC", "out"]   = load_factor * CHP_STIRLING_WASTE_40k.capacity_e * 8760 # [MWh_e/year]
-    return CHP_STIRLING_WASTE_40k
+    CHP_STIRLING_BIOMASS_40k.data_tech.loc["LTH", "out"]    = load_factor * CHP_STIRLING_BIOMASS_40k.capacity_h * 8760 # [MWh_h/year]          
+    CHP_STIRLING_BIOMASS_40k.data_tech.loc["ELEC", "out"]   = load_factor * CHP_STIRLING_BIOMASS_40k.capacity_e * 8760 # [MWh_e/year]
+    return CHP_STIRLING_BIOMASS_40k

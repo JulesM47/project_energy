@@ -14,8 +14,8 @@ from technos.BUS_ELEC import BUS_ELEC
 from technos.CAR_BEV import CAR_BEV
 from technos.HP_DEC_7k import HP_DEC_7k
 from technos.HP_DEC_FLOOR_7k import HP_DEC_FLOOR_7k
-from static_optim.technos.CHP_STIRLING_BIOMASS_40k import CHP_STIRLING_BIOMASS_40k
-from static_optim.technos.CHP_WASTE_8M import CHP_WASTE_8M
+from technos.CHP_STIRLING_BIOMASS_40k import CHP_STIRLING_BIOMASS_40k
+from technos.CHP_WASTE_8M import CHP_WASTE_8M
 from technos.BOAT_H2 import BOAT_H2
 from technos.ELEC_to_H2 import ELEC_to_H2
 from technos.H2_IND_BOILER import H2_IND_BOILER
