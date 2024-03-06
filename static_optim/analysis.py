@@ -14,13 +14,14 @@ def print_results(model):
         n = model.techno_vars[techno.name]
         data = data._append({"Technology": techno.name, "Installed capacity": list(n * np.array(techno.capacity)) if type(techno.capacity) == list else [n * np.array(techno.capacity)], "Units": techno.capacity_unit, "Total Cost [M€/year]": techno.annualized_cost * n, "# units": n, "Object": techno}, ignore_index=True)
 
-    data.sort_values("Total Cost [M€/year]", inplace=True)
+    data.sort_values("Total Cost [M€/year]", inplace=True, ascending=False)
     total_cost = data["Total Cost [M€/year]"].sum()
 
     if model.debug:
         table = tabulate(data, headers="keys", tablefmt='grid', showindex=False)
     else:
-        table = tabulate(data.drop(columns=["Object"], inplace=False), headers="keys", tablefmt='grid', showindex=False)
+        
+        table = tabulate(data[data["Total Cost [M€/year]"] > 0].drop(columns=["Object"], inplace=False), headers="keys", tablefmt='grid', showindex=False)
     model.tab_data = data
     print(table)
     print("Total cost: ", round(total_cost, 2), " M€/year")
@@ -38,11 +39,11 @@ def barchart_costs(model):
     fig, ax = plt.subplots()
 
     colors= sns.color_palette("Set2")
-
+    model.tab_data = model.tab_data[model.tab_data["Total Cost [M€/year]"] > 0]
+    model.tab_data.sort_values("Total Cost [M€/year]", inplace=True)
     for _,row in model.tab_data.iterrows():
         name = row["Technology"]
-        if row["Total Cost [M€/year]"] == 0:
-            continue
+
         # find corresponding color
         if name in ["PV", "WT"]:
             color = colors[0]
