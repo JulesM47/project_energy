@@ -51,8 +51,7 @@ def set_constraint_mobility_between_islands(model):
     setattr(model, f"constraint_mobility_between_islands_Boat", pyo.Constraint(expr=var >= 1))
 
 def set_constraint_input_waste(model):
-    model.max_food_w    = pyo.Constraint(rule=maxOrganic(model, "Food Waste"))
-    model.max_paper_w   = pyo.Constraint(rule=maxOrganic(model, "Paper/cardboard"))
+    model.max_food_w    = pyo.Constraint(rule=maxOrganic(model, "Methanized Waste"))
 
 def carrier_balance(model, carrier):
     """
@@ -73,7 +72,7 @@ def carrier_balance(model, carrier):
     return demand == supply
 
 def maxOrganic(model, waste_in_type):
-    available_inputs      = {"Food Waste": 986, "Paper/cardboard": 2073} # in MWh (food waste in biomethanisation, paper/cardboard to burn)
+    available_inputs      = {"Methanized Waste": 2000} # in MWh (food waste, organic matter, paper/cardboard in biomethanisation)
     demand  = 0
     supply  = available_inputs[waste_in_type]
     for techno in model.techno_objects:
