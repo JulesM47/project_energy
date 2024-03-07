@@ -13,6 +13,8 @@ def BOAT_H2(techno):
     # 1102 kg for 2400.192 km (per week) -> 0.45913 kg H2 per km (Source: Hydrogen for Maritime Applications)
     # 104km per day -> 37 960km per year    # Demand
     BOAT_H2.data_tech.loc["H2", "in"] = 0.45913 * 37960 # [kg_H2/year]
+    BOAT_H2.data_tech.loc["MPS", "out"] = BOAT_H2.capacity
+    BOAT_H2.data_tech.loc["MGS", "out"] = 0.188 #hardcoder, à modif
 
     return BOAT_H2
 
