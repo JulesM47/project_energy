@@ -37,7 +37,7 @@ def analysis(model):
 
 def barchart_costs(model):
     fig, ax = plt.subplots()
-
+    ax.set_frame_on(False)
     colors= sns.color_palette("Set2")
     model.tab_data = model.tab_data[model.tab_data["Total Cost [M€/year]"] > 0]
     model.tab_data.sort_values("Total Cost [M€/year]", inplace=True)
@@ -49,7 +49,7 @@ def barchart_costs(model):
             color = colors[0]
         elif name in ["HP_DEC_7k", "HP_DEC_FLOOR_7k", "H2_IND_BOILER"]:
             color = colors[1]
-        elif name in ["BUS_ELEC", "CAR_BEV", "BOAT_H2"]:
+        elif name in ["BUS_ELEC", "CAR_BEV", "BOAT_H2", "LIGHT_EV_TRUCK"]:
             color = colors[2]
 
         elif name in ["CHP_STIRLING_BIOMASS_40k"]:
@@ -60,7 +60,8 @@ def barchart_costs(model):
         ax.barh(name, row["Total Cost [M€/year]"], color=color)
 
 
-    plt.title("Annualized costs")
+    plt.title("Annualized costs [M€]")
     # plt.legend(labels = legend_labels, loc="upper right")
+    plt.savefig("plots/annualized_costs.pdf")
     plt.show()
 
