@@ -25,6 +25,6 @@ def LIGHT_EV_TRUCK(techno):
     LIGHT_EV_TRUCK.other_params["range"] = range
     LIGHT_EV_TRUCK.other_params["payload"] = payload
 
-    LIGHT_EV_TRUCK.data_tech.loc["MG", "out"]  = load_factor * LIGHT_EV_TRUCK.capacity
+    LIGHT_EV_TRUCK.data_tech.loc["MGL", "out"]  = load_factor * LIGHT_EV_TRUCK.capacity
     LIGHT_EV_TRUCK.data_tech.loc["ELEC", "in"] = 8760*average_speed/range*load_factor*battery_capacity #h * km/h / km * load_factor * MWh
     return LIGHT_EV_TRUCK   

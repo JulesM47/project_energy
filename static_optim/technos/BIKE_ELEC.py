@@ -12,7 +12,7 @@ def BIKE_ELEC(techno):
 
     BIKE_ELEC = techno(params, "BIKE_ELEC")
     load_factor = 0.1
-    BIKE_ELEC.data_tech.loc["MP", "out"] = load_factor * BIKE_ELEC.capacity
+    BIKE_ELEC.data_tech.loc["MPL", "out"] = load_factor * BIKE_ELEC.capacity
     BIKE_ELEC.data_tech.loc["ELEC", "in"] = 0.1095        # [MW/year] (0.25kW/h * 10950 km/year) / 25km/h         6km, 5 times a week
 
     return BIKE_ELEC

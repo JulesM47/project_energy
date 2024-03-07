@@ -21,8 +21,10 @@ def set_carrier_constraints(model):
     model.elec_balance  = pyo.Constraint(rule=carrier_balance(model, "ELEC"))
     model.lth_balance   = pyo.Constraint(rule=carrier_balance(model, "LTH"))
     model.hth_balance   = pyo.Constraint(rule=carrier_balance(model, "HTH"))
-    model.mp_balance    = pyo.Constraint(rule=carrier_balance(model, "MP"))
-    model.mg_balance   = pyo.Constraint(rule=carrier_balance(model, "MG"))
+    model.mpl_balance    = pyo.Constraint(rule=carrier_balance(model, "MPL"))
+    model.mps_balance    = pyo.Constraint(rule=carrier_balance(model, "MPS"))
+    model.mgl_balance   = pyo.Constraint(rule=carrier_balance(model, "MGL"))
+    model.mgs_balance   = pyo.Constraint(rule=carrier_balance(model, "MGS"))
     model.h2_balance    = pyo.Constraint(rule=carrier_balance(model, "H2"))
     # for carrier in model.carriers:
     #     setattr(model, f"constraint_{carrier.lower()}", pyo.Constraint(rule=carrier_balance(model, carrier)))
@@ -38,9 +40,11 @@ def set_constraint_mobility_mix(model):
         if bound is None: continue
         print("setting mobility mix constraint for {} between {} and {}".format(techno.name, bound[0], bound[1]))
         var = model.techno_vars[techno.name]
-        output = techno.data_tech.loc["MP"]["out"]
-        setattr(model, f"constraint_mobility_mix_{techno.name}_lower", pyo.Constraint(expr=var*output >= bound[0]*model.demand["MP"]))
-        setattr(model, f"constraint_mobility_mix_{techno.name}_upper", pyo.Constraint(expr=var*output <= bound[1]*model.demand["MP"]))
+        output = techno.data_tech.loc["MPL"]["out"]
+        setattr(model, f"constraint_mobility_mix_{techno.name}_lower", pyo.Constraint(expr=var*output >= bound[0]*model.demand["MPL"]))
+        setattr(model, f"constraint_mobility_mix_{techno.name}_upper", pyo.Constraint(expr=var*output <= bound[1]*model.demand["MPL"]))
+       
+
 
 def set_constraint_mobility_between_islands(model):
     """
