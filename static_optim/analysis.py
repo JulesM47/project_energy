@@ -73,7 +73,7 @@ def barchart_costs(model):
 
         ax.barh(names[name], row["Total Cost [M€/year]"], color=color)
 
-    plt.xticks([0, 0.15, 0.3])
+    plt.xticks([0, 0.25, 0.5])
     plt.title("Annualized costs [M€]")
 
     legend = [plt.Rectangle((0, 0), 1, 1, fc=colors[i]) for i in range(len(colors))]
