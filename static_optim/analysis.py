@@ -79,6 +79,6 @@ def barchart_costs(model):
     legend = [plt.Rectangle((0, 0), 1, 1, fc=colors[i]) for i in range(len(colors))]
     plt.legend(legend, ["Elec", "Heat", "Mobility", "Elec & Heat", "Elec to $H_2$"])
 
-    plt.savefig("plots/annualized_costs.pdf", bbox_inches='tight')
+    if model.savefig: plt.savefig("plots/annualized_costs.pdf", bbox_inches='tight')
     plt.show()
 
