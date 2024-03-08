@@ -12,8 +12,8 @@ def CAR_BEV(techno):
               "land_use": 8}        # [m^2]
     CAR_BEV = techno(params, "CAR_BEV")
     occupacy_rate = 1.4   
-    distance_year = 8 * 6 * 52 # 8 km 6 times a week
-    load_factor = occupacy_rate/5 * distance_year / (CAR_BEV.capacity * 1e6)  # 8 km 6 times a week (proportion of the year where the car is running)  #hypotetic, to modifiy because obviously the car doesn't run all the time, but it depend if everybody has his own car of if there is shared cars    
+    distance_year = 30 * 6 * 52 # 8 km 6 times a week
+    load_factor = occupacy_rate * distance_year / (CAR_BEV.capacity * 1e6)  # 8 km 6 times a week (proportion of the year where the car is running)  #hypotetic, to modifiy because obviously the car doesn't run all the time, but it depend if everybody has his own car of if there is shared cars    
     CAR_BEV.data_tech.loc["MPL", "out"] = load_factor * CAR_BEV.capacity   # [Mp km] 
     CAR_BEV.data_tech.loc["ELEC", "in"] =   distance_year * 160e-6 # [MWh/year] 160Wh/km - Source : https://ev-database.org/#sort:path~type~order=.rank~number~desc|price-checkbox-dropdown:pathGroup=.price_filter20-40|seats-checkbox-dropdown:pathGroup=.seats-5|range-slider-range:prev~next=0~1200|range-slider-acceleration:prev~next=2~23|range-slider-topspeed:prev~next=110~350|range-slider-battery:prev~next=10~200|range-slider-towweight:prev~next=0~2500|range-slider-fastcharge:prev~next=0~1500|paging:currentPage=0|paging:number=9
     return CAR_BEV

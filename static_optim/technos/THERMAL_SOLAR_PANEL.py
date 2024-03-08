@@ -11,7 +11,7 @@ def THERMAL_SOLAR_PANEL(techno):
               "FOM": 0,   #M€/MW/y    Pas trouvé
               "VOM": 0,         #M€/MWh
               "lifetime": 25, # to verify
-              "capacity": 0.002,   #MW_th
+              "capacity": 1,   #MW_th
               "capacity_unit": "MW_th",
               "land use": 4   #m²
     }
