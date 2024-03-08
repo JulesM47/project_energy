@@ -5,7 +5,7 @@ def BIKE_ELEC(techno):
     params = {"CAPEX": 0.0013,                      # [M€]              https://www.decathlon.be/fr/p/velo-de-ville-electrique-elops-900-e-cadre-bas/_/R-p-100398?mc=8605297&c=bleu                                              source : https://www.marketsandmarkets.com/Market-Reports/electric-bike-market-110827400.html
               "FOM": 0.0001,                        # [M€/y]                                                        source : https://bikelvr.com/bikes/e-bikes/maintenance-costs-for-an-electric-bike/
               "VOM": 0,                             # [M€]
-              "lifetime": 15,                       # [years]                                                     source : https://discerningcyclist.com/how-long-do-electric-bikes-last/
+              "lifetime": 7.5,                       # [years]                                                     source : https://discerningcyclist.com/how-long-do-electric-bikes-last/
               "capacity": 0.219,                    # [Mpassenger km]  passenger * km/h * h = 1 * 25 * 8760       source : https://www.welovecycling.com/wide/2022/01/20/what-you-need-to-know-before-riding-an-e-bike-in-europe/
               "capacity_unit": "Mpassenger . km",
               "land_use": 0.869188}                 # [m²]                                                        source : https://www.dimensions.com/collection/bicycles-bikes
