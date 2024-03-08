@@ -2,7 +2,7 @@ def BIKE_ELEC(techno):
 
     # 250W
 
-    params = {"CAPEX": 0.002,                       # [M€]                                                        source : https://www.marketsandmarkets.com/Market-Reports/electric-bike-market-110827400.html
+    params = {"CAPEX": 0.0013,                       # [M€]              https://www.decathlon.be/fr/p/velo-de-ville-electrique-elops-900-e-cadre-bas/_/R-p-100398?mc=8605297&c=bleu                                              source : https://www.marketsandmarkets.com/Market-Reports/electric-bike-market-110827400.html
               "FOM": 0.0004,                       # [M€/y]                                                        source : https://bikelvr.com/bikes/e-bikes/maintenance-costs-for-an-electric-bike/
               "VOM": 0,                             # [M€]
               "lifetime": 7,                        # [years]                                                     source : https://discerningcyclist.com/how-long-do-electric-bikes-last/

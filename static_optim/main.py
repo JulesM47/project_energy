@@ -40,6 +40,7 @@ model.techno_files          = [PV, WT, BUS_ELEC, CAR_BEV, HP_DEC_7k, BIKE_ELEC, 
 model.techno_objects        = [file(techno) for file in model.techno_files]
 model.techno_vars           = {}
 model.debug                 = False  #print results in the files
+model.savefig               = False  #save the results in a file
 model.mobility_mix          = {"CAR_BEV"    : [0.3,1], #choice min-max
                                "BUS_ELEC"   : [0,0.8],
                                "BIKE_ELEC"  : [0.0, 0.3]} # 30% of bike UK      source : https://discerningcyclist.com/bicycle-usage-statistics-by-country/
