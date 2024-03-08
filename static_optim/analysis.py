@@ -41,6 +41,20 @@ def barchart_costs(model):
     colors= sns.color_palette("Set2")
     model.tab_data = model.tab_data[model.tab_data["Total Cost [M€/year]"] > 0]
     model.tab_data.sort_values("Total Cost [M€/year]", inplace=True)
+
+    names = {"HP_DEC_FLOOR_7k": "HP dec floor",
+             "CAR_BEV": "EV",
+             "BUS_ELEC": "E Bus",
+             "CHP_STIRLING_BIOMASS_40k": "CHP biomass",
+             "LIGHT_EV_TRUCK": "EV truck",
+             "PV": "PV",
+             "WT": "WT",
+             "H2_IND_BOILER": "$H_2$ boiler",
+             "ELEC_to_H2": "Hydrolyser",
+             "BOAT_H2": "$H_2$ boat",
+             "BIKE_ELEC": "E bike"
+             }
+    colors= colors[0:3] + [colors[-2]] + [colors[-1]]
     for _,row in model.tab_data.iterrows():
         name = row["Technology"]
 
@@ -57,11 +71,14 @@ def barchart_costs(model):
         elif name in ["ELEC_to_H2"]:
             color = colors[-1]
 
-        ax.barh(name, row["Total Cost [M€/year]"], color=color)
+        ax.barh(names[name], row["Total Cost [M€/year]"], color=color)
 
-
+    plt.xticks([0, 0.15, 0.3])
     plt.title("Annualized costs [M€]")
-    # plt.legend(labels = legend_labels, loc="upper right")
-    plt.savefig("plots/annualized_costs.pdf")
+
+    legend = [plt.Rectangle((0, 0), 1, 1, fc=colors[i]) for i in range(len(colors))]
+    plt.legend(legend, ["Elec", "Heat", "Mobility", "Elec & Heat", "Elec to $H_2$"])
+
+    plt.savefig("plots/annualized_costs.pdf", bbox_inches='tight')
     plt.show()
 
