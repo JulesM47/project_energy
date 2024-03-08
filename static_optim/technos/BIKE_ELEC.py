@@ -11,8 +11,9 @@ def BIKE_ELEC(techno):
               "land_use": 0.869188}                 # [m²]                                                        source : https://www.dimensions.com/collection/bicycles-bikes
 
     BIKE_ELEC = techno(params, "BIKE_ELEC")
-    load_factor = 0.1
+    annual_mobility = 1 * 6 * 6 * 52 #[pkm/year] 6km, 6 times a week
+    load_factor = annual_mobility / (BIKE_ELEC.capacity * 1e6)  
     BIKE_ELEC.data_tech.loc["MPL", "out"] = load_factor * BIKE_ELEC.capacity
-    BIKE_ELEC.data_tech.loc["ELEC", "in"] = 0.1095        # [MW/year] (0.25kW/h * 10950 km/year) / 25km/h         6km, 5 times a week
+    BIKE_ELEC.data_tech.loc["ELEC", "in"] = annual_mobility * 0.85e-3/100    # [MWh/year] 0.85kWh/100km at 25km/h https://www.tandem.ch/blog/le-velo-electrique-est-il-un-objet-durable-resume
 
     return BIKE_ELEC
