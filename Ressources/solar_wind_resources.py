@@ -10,11 +10,20 @@ df = pd.read_excel('data/tmy_53.121_-9.684_2005_2020.xlsx', skiprows=17)
 df_sorted = df.sort_values(by='G kWh/m^2', ascending=False)
 total_hours = len(df_sorted)
 
+plt.figure(figsize=(5, 4))
 plt.plot(range(total_hours), df_sorted['G kWh/m^2'])
-plt.xlabel('Hours')
-plt.ylabel('Solar Irradiance (kW/kWp)')
-plt.title('Monotone of Solar Irradiance')
-plt.grid(True)
+plt.xlabel('Hours', fontweight='bold')
+plt.ylabel('kW/kWp', fontweight='bold')
+plt.title('Monotone of Solar Irradiance', fontweight='bold')
+#plt.grid(True)
+ax = plt.gca()
+
+# Removing the top and right spines
+ax.spines['top'].set_visible(False)
+ax.spines['right'].set_visible(False)
+ax.spines['left'].set_visible(False)
+ax.spines['bottom'].set_visible(False)
+
 plt.show()
 
 ## PV LOAD FACTOR ##
@@ -57,12 +66,21 @@ plt.show()
 
 ## MONOTONE OF WIND AT 100M ##
 
-
+plt.figure(figsize=(5, 4))
 plt.plot(range(total_hours), df_wind_sorted['WS100m'])
-plt.xlabel('Hours')
-plt.ylabel('Wind Speed at 100m (m/s)')
-plt.title('Monotone of Wind Speed at 100m')
-plt.grid(True)
+plt.xlabel('Hours', fontweight='bold')
+plt.ylabel('m/s', fontweight='bold')
+plt.title('Monotone of Wind Speed at 100m', fontweight='bold')
+#plt.grid(True)
+ax = plt.gca()
+
+# Removing the top and right spines
+ax.spines['top'].set_visible(False)
+ax.spines['right'].set_visible(False)
+ax.spines['left'].set_visible(False)
+ax.spines['bottom'].set_visible(False)
+
+
 plt.show()
 
 plt.plot(range(total_hours), df_wind_sorted['Wind Power 100m kW/m^2'])
@@ -125,6 +143,15 @@ plt.scatter(speeds,power)
 plt.xlabel('Speed (m/s)')
 plt.ylabel('Power (MW)')
 plt.title('Power to speed Vestas 2MW')
+plt.grid(True)
+plt.show()
+
+for i in range(len(speeds)):
+    power[i] = power_vestas_V120_2_2(speeds[i])
+plt.scatter(speeds,power)
+plt.xlabel('Speed (m/s)')
+plt.ylabel('Power (MW)')
+plt.title('Power to speed Vestas 2.2MW')
 plt.grid(True)
 plt.show()
 
