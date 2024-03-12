@@ -45,7 +45,7 @@ model.debug                 = False  #print results in the files
 model.savefig               = False  #save the results in a file
 model.mobility_mix          = {"CAR_BEV"    : [0.3,1], #choice min-max
                                "BUS_ELEC"   : [0,0.8],
-                               "BIKE_ELEC"  : [0.1, 0.3]} # 30% of bike UK      source : https://discerningcyclist.com/bicycle-usage-statistics-by-country/
+                               "BIKE_ELEC"  : [0, 0.3]} # 30% of bike UK      source : https://discerningcyclist.com/bicycle-usage-statistics-by-country/
 
 define_variables(model)
 define_constraints(model)

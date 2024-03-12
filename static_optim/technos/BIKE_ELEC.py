@@ -15,6 +15,6 @@ def BIKE_ELEC(techno):
     annual_mobility = 1 * 10 * 7 * 52 #[pkm/year] 6km, 6 times a week
     load_factor = annual_mobility / (BIKE_ELEC.capacity * 1e6)  
     BIKE_ELEC.data_tech.loc["MPL", "out"] = load_factor * BIKE_ELEC.capacity
-    BIKE_ELEC.data_tech.loc["ELEC", "in"] = annual_mobility * 0.67e-3/100    # [MWh/year] 0.67kWh/100km at 25km/h https://www.tandem.ch/blog/le-velo-electrique-est-il-un-objet-durable-resume
+    BIKE_ELEC.data_tech.loc["ELEC", "in"] = (annual_mobility * 0.67e-3)/100    # [MWh/year] 0.67kWh/100km at 25km/h https://www.tandem.ch/blog/le-velo-electrique-est-il-un-objet-durable-resume
 
     return BIKE_ELEC
