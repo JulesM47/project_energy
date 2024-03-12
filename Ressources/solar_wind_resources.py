@@ -36,59 +36,57 @@ print("The PV load factor is:", irradiance_sum/total_hours)
 z = 100
 z0 = 0.0002
 zref = 10
-print(np.log(z/z0))
-print(np.log(zref/z0))
 df['WS100m'] =df['WS10m']*np.log(z/z0)/np.log(zref/z0)
 
 ## WIND POWER ##
 df['Wind Power 10m kW/m^2'] = 0.5*1.2*df['WS10m']**3 # rho_air = 1.2 et pas de Betz limit 0.59
 df['Wind Power 100m kW/m^2'] = 0.5*1.2*df['WS100m']**3 # rho_air = 1.2 et pas de Betz limit 0.59
-print(df)
+#print(df)
 
 ## MONOTONE OF WIND AT 10M ##
 
 # Sorting the DataFrame based on 'WS10m' column
 df_wind_sorted = df.sort_values(by='WS10m', ascending=False)
 
-plt.plot(range(total_hours), df_wind_sorted['WS10m'])
-plt.xlabel('Hours')
-plt.ylabel('Wind Speed at 10m (m/s)')
-plt.title('Monotone of Wind Speed at 10m')
-plt.grid(True)
-plt.show()
+# plt.plot(range(total_hours), df_wind_sorted['WS10m'])
+# plt.xlabel('Hours')
+# plt.ylabel('Wind Speed at 10m (m/s)')
+# plt.title('Monotone of Wind Speed at 10m')
+# plt.grid(True)
+# plt.show()
 
-plt.plot(range(total_hours), df_wind_sorted['Wind Power 10m kW/m^2'])
-plt.xlabel('Hours')
-plt.ylabel('Wind Power at 10m (W/m²)')
-plt.title('Monotone of Wind Power at 10m')
-plt.grid(True)
-plt.show()
+# plt.plot(range(total_hours), df_wind_sorted['Wind Power 10m kW/m^2'])
+# plt.xlabel('Hours')
+# plt.ylabel('Wind Power at 10m (W/m²)')
+# plt.title('Monotone of Wind Power at 10m')
+# plt.grid(True)
+# plt.show()
 
-## MONOTONE OF WIND AT 100M ##
+# ## MONOTONE OF WIND AT 100M ##
 
-plt.figure(figsize=(5, 4))
-plt.plot(range(total_hours), df_wind_sorted['WS100m'])
-plt.xlabel('Hours', fontweight='bold')
-plt.ylabel('m/s', fontweight='bold')
-plt.title('Monotone of Wind Speed at 100m', fontweight='bold')
-#plt.grid(True)
-ax = plt.gca()
+# plt.figure(figsize=(5, 4))
+# plt.plot(range(total_hours), df_wind_sorted['WS100m'])
+# plt.xlabel('Hours', fontweight='bold')
+# plt.ylabel('m/s', fontweight='bold')
+# plt.title('Monotone of Wind Speed at 100m', fontweight='bold')
+# #plt.grid(True)
+# ax = plt.gca()
 
-# Removing the top and right spines
-ax.spines['top'].set_visible(False)
-ax.spines['right'].set_visible(False)
-ax.spines['left'].set_visible(False)
-ax.spines['bottom'].set_visible(False)
+# # Removing the top and right spines
+# ax.spines['top'].set_visible(False)
+# ax.spines['right'].set_visible(False)
+# ax.spines['left'].set_visible(False)
+# ax.spines['bottom'].set_visible(False)
 
 
-plt.show()
+# plt.show()
 
-plt.plot(range(total_hours), df_wind_sorted['Wind Power 100m kW/m^2'])
-plt.xlabel('Hours')
-plt.ylabel('Wind Power at 100m (W/m²)')
-plt.title('Monotone of Wind Power at 100m')
-plt.grid(True)
-plt.show()
+# plt.plot(range(total_hours), df_wind_sorted['Wind Power 100m kW/m^2'])
+# plt.xlabel('Hours')
+# plt.ylabel('Wind Power at 100m (W/m²)')
+# plt.title('Monotone of Wind Power at 100m')
+# plt.grid(True)
+# plt.show()
 
 ## HISTOGRAM WIND ##
 
@@ -106,14 +104,17 @@ for i in range(n_point-1):
         cnt += 1
     hours[i+1] = cnt
     idx += cnt   
-   
+plt.figure(figsize=(5, 4)) 
 plt.scatter(wind_speeds,hours)
-plt.xlabel('Wind Speed at 100m (m/s)')
-plt.ylabel('Hours')
-plt.title('Histogram of Wind Speed at 100m')
-plt.grid(True)
-plt.show()
+plt.xlabel('m/s',fontweight='bold')
+plt.ylabel('Hours',fontweight='bold')
+plt.title('Histogram of Wind Speed at 100m',fontweight='bold')
 
+ax = plt.gca()
+# Removing the top and right spines
+ax.spines['top'].set_visible(False)
+ax.spines['right'].set_visible(False)
+plt.show()
 ## VESTAS 2MW ##
 def power_vestas_2MW(ws):
     """
@@ -131,7 +132,8 @@ def power_vestas_V120_2_2(ws):
     https://www.vestas.com/en/products/2-mw-platform
     https://en.wind-turbine-models.com/turbines/1815-vestas-v120-2.2    
     """
-    return np.where(ws < 3, 0, np.where(ws < 9.4, 2.2*(ws/9.4)**3, 2.2))
+    
+    return np.where(ws < 3, 0, np.where(ws < 9.4, 2.2*(ws/9.4)**3, np.where(ws < 18,2.2,0)))
 
 
 speeds = np.linspace(0,25,n_point)
@@ -148,11 +150,15 @@ plt.show()
 
 for i in range(len(speeds)):
     power[i] = power_vestas_V120_2_2(speeds[i])
-plt.scatter(speeds,power)
-plt.xlabel('Speed (m/s)')
-plt.ylabel('Power (MW)')
-plt.title('Power to speed Vestas 2.2MW')
-plt.grid(True)
+plt.figure(figsize=(5, 4))     
+plt.plot(speeds,power)
+plt.xlabel('Wind Speed (m/s)',fontweight='bold')
+plt.ylabel('Power produced (MW)',fontweight='bold')
+plt.title('Power curve Vestas 2.2MW',fontweight='bold')
+
+ax = plt.gca()
+ax.spines['top'].set_visible(False)
+ax.spines['right'].set_visible(False)
 plt.show()
 
 ## LOAD FACTOR WIND ##
