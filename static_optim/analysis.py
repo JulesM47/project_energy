@@ -43,7 +43,7 @@ def barchart_costs(model):
     model.tab_data.sort_values("Total Cost [M€/year]", inplace=True)
 
     names = {"HP_DEC_FLOOR_7k": "HP dec floor",
-             "CAR_BEV": "EV",
+             "CAR_BEV": "Car EV",
              "BUS_ELEC": "E Bus",
              "CHP_STIRLING_BIOMASS_40k": "CHP biomass",
              "LIGHT_EV_TRUCK": "EV truck",
@@ -52,7 +52,8 @@ def barchart_costs(model):
              "H2_IND_BOILER": "$H_2$ boiler",
              "ELEC_to_H2": "Hydrolyser",
              "BOAT_H2": "$H_2$ boat",
-             "BIKE_ELEC": "E bike"
+             "BIKE_ELEC": "E bike",
+             "BUS_URBAIN_ELEC": "Bus urbain elec"
              }
     colors= colors[0:3] + [colors[-2]] + [colors[-1]]
     for _,row in model.tab_data.iterrows():
@@ -63,7 +64,7 @@ def barchart_costs(model):
             color = colors[0]
         elif name in ["HP_DEC_7k", "HP_DEC_FLOOR_7k", "H2_IND_BOILER"]:
             color = colors[1]
-        elif name in ["BUS_ELEC", "CAR_BEV", "BOAT_H2", "LIGHT_EV_TRUCK", "BIKE_ELEC"]:
+        elif name in ["BUS_ELEC", "CAR_BEV", "BOAT_H2", "LIGHT_EV_TRUCK", "BIKE_ELEC", "BUS_URBAIN_ELEC"]:
             color = colors[2]
 
         elif name in ["CHP_STIRLING_BIOMASS_40k"]:
