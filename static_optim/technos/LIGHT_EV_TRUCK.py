@@ -1,24 +1,19 @@
 
 def LIGHT_EV_TRUCK(techno):
-    #Ford e-transit midroof
-    #[1] https://www.drive.com.au/news/2023-ford-e-transit-price-and-specs/
-    #[2] https://www.laneford.com.au/news/all-electric-ford-e-transit-leads-the-charge-providing-more-choice-for-business-owners/
-    #[3] https://www.ford.com/commercial-trucks/e-transit/models/cargo-van/
-    #[4] energyscope
+
+    #VUL elec from shift project
+    range_truck = 200            
+    payload = 3.6-1.49          #max 3.6t total
+    battery_capacity = 42       #kWh
+    consumtpion      = 21       #kWh/100km
+    average_speed    = 50       #km/h supposed
 
 
-    range_truck = (230+307)/2         #km mean from[2]
-    payload = 1.611             #t  [2]
-    battery_capacity = 0.0680   #MWh [3]
-    average_speed    = 50       #km/h supposedf
-
-    MWh_per_km = battery_capacity/range_truck # [3]
-
-    params = {"CAPEX": 0.07,        #M€        [1]
+    params = {"CAPEX": 0.0027,        #M€        
               "VOM": 0,
-              "FOM": 0.07*0.03,     #capex * ratio from energyscope
-              "lifetime": 15,       #[4]
-              "capacity": payload*8760*average_speed/1e6,    
+              "FOM": 0.0027*0.03,     
+              "lifetime": 15,       #[4] 
+              "capacity": payload*average_speed/1e6*0.5,    
               "capacity_unit": "Mt-km"}        
     
 
