@@ -23,6 +23,7 @@ from technos.BIKE_ELEC import BIKE_ELEC
 from technos.LIGHT_EV_TRUCK import LIGHT_EV_TRUCK
 from technos.BUS_URBAIN_ELEC import BUS_URBAIN_ELEC
 from technos.MOTO_ELEC import MOTO_ELEC
+from technos.MINIBUS_ELEC import MINIBUS_ELEC
 from technos.classes import techno
 #============================= files import =================================
 
@@ -48,7 +49,7 @@ model.demand                = {"ELEC": 3026.709,
                                 "MGL_A": 0.149504, "MGL_B": 0.010512, "MGL_C": 0.007008,
                                 "MGS": 0.188, 
                                 "H2": 0}
-model.techno_files          = [PV, WT, CAR_BEV, HP_DEC_7k, BIKE_ELEC, HP_DEC_FLOOR_7k,CHP_STIRLING_BIOMASS_40k, CHP_WASTE_8M, CHP_WASTE_10k, BOAT_H2, ELEC_to_H2, H2_IND_BOILER, LIGHT_EV_TRUCK, BUS_URBAIN_ELEC, MOTO_ELEC]
+model.techno_files          = [PV, WT, CAR_BEV, HP_DEC_7k, BIKE_ELEC, HP_DEC_FLOOR_7k,CHP_STIRLING_BIOMASS_40k, CHP_WASTE_8M, CHP_WASTE_10k, BOAT_H2, ELEC_to_H2, H2_IND_BOILER, LIGHT_EV_TRUCK, MOTO_ELEC, MINIBUS_ELEC]
 
 model.techno_objects        = []
 for file in model.techno_files:
@@ -59,9 +60,20 @@ model.techno_vars           = {}
 model.debug                 = False  #print results in the files
 model.savefig               = False  #save the results in a file
 
+
+cases = {"DEFAULT": 0, 
+         "SCENARIO_1": 1}
+model.mobility_mix = None; model.mobility_absolute = None
+CASE = cases["SCENARIO_1"]
 # default case:
-model.mobility_mix          = {"BUS_URBAIN_ELEC"   : [0,30],
+if CASE == cases["DEFAULT"]:
+    model.mobility_absolute    = {"MINIBUS_ELEC"   : [0,30],
                                "BIKE_ELEC"  : [0, 0]} # 30% of bike UK      source : https://discerningcyclist.com/bicycle-usage-statistics-by-country/
+elif CASE == cases["SCENARIO_1"]:
+    model.mobility_mix  = {"CAR_BEV"  : [0, 100],
+                        "BIKE_ELEC"  : [0, 30],
+                        "MINIBUS_ELEC" : [0, 80]}
+print(model.techno_objects[2])
 
 define_variables(model)
 define_constraints(model)

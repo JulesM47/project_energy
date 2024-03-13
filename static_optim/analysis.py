@@ -21,9 +21,9 @@ def print_results(model):
             else: 
                 n = model.techno_vars[techno.name]
                 idx = data.loc[data["Technology"] == name[:-2]].index[0]
-                data["Installed capacity"][idx][0] += n * techno.capacity
-                data["Total Cost [M€/year]"][idx] += techno.annualized_cost * n
-                data["# units"][idx] += n
+                data.at[idx, "Installed capacity"][0] += n * techno.capacity
+                data.at[idx, "Total Cost [M€/year]"] += techno.annualized_cost * n
+                data.at[idx, "# units"] += n
 
         else:
             n = model.techno_vars[techno.name]
@@ -61,6 +61,7 @@ def barchart_costs(model):
 
     names = {"HP_DEC_FLOOR_7k": "HP dec floor",
              "CAR_BEV": "Car EV",
+             "MINIBUS_ELEC": "Minibus elec",
              "BUS_ELEC": "E Bus",
              "CHP_STIRLING_BIOMASS_40k": "CHP biomass",
              "LIGHT_EV_TRUCK": "EV truck",
@@ -81,7 +82,7 @@ def barchart_costs(model):
             color = colors[0]
         elif name in ["HP_DEC_7k", "HP_DEC_FLOOR_7k", "H2_IND_BOILER"]:
             color = colors[1]
-        elif name in ["BUS_ELEC", "CAR_BEV", "BOAT_H2", "LIGHT_EV_TRUCK", "BIKE_ELEC", "BUS_URBAIN_ELEC"]:
+        elif name in ["BUS_ELEC", "CAR_BEV", "BOAT_H2", "LIGHT_EV_TRUCK", "BIKE_ELEC", "BUS_URBAIN_ELEC", "MINIBUS_ELEC"]:
             color = colors[2]
 
         elif name in ["CHP_STIRLING_BIOMASS_40k"]:

@@ -8,7 +8,8 @@ def define_constraints(model):
     POST : instantiate the constraints of the model from the parameter of each techno_object
     """
     set_carrier_constraints(model)
-    set_constraint_mobility_mix(model)
+    if model.mobility_mix != None: set_constraint_mobility_mix(model)
+    if model.mobility_absolute != None: set_constraint_mobility_absolute(model)
     set_constraint_mobility_between_islands(model)
     set_constraint_input_waste(model)
 
@@ -30,21 +31,6 @@ def set_carrier_constraints(model):
     # for carrier in model.carriers:
     #     setattr(model, f"constraint_{carrier.lower()}", pyo.Constraint(rule=carrier_balance(model, carrier)))
 
-# def set_constraint_mobility_mix(model):
-#     """
-#     PRE : takes a pyomo model containing a list of techno objects stored in a list accessible through model.techno_objects
-#     POST: set a constraint model.mobility_mix for each carrier balance
-#     """
-#     for techno in model.techno_objects:
-#         #extract the key and the bound from the mobility_mix dictionary if the techno is in the dictionary
-#         bound = model.mobility_mix.get(techno.name, None)
-#         if bound is None: continue
-#         print("setting mobility mix constraint for {} between {} and {}".format(techno.name, bound[0], bound[1]))
-#         var = model.techno_vars[techno.name]
-#         output = techno.data_tech.loc["MPL"]["out"]
-#         setattr(model, f"constraint_mobility_mix_{techno.name}_lower", pyo.Constraint(expr=var*output >= bound[0]*model.demand["MPL"]))
-#         setattr(model, f"constraint_mobility_mix_{techno.name}_upper", pyo.Constraint(expr=var*output <= bound[1]*model.demand["MPL"]))
-
 def set_constraint_mobility_mix(model):
     """
     PRE : takes a pyomo model containing a list of techno objects stored in a list accessible through model.techno_objects
@@ -53,14 +39,34 @@ def set_constraint_mobility_mix(model):
     for techno in model.techno_objects:
         #extract the key and the bound from the mobility_mix dictionary if the techno is in the dictionary
         bound = model.mobility_mix.get(techno.name, None)
-        if bound is None: 
+        if bound is None:
             bound = model.mobility_mix.get(techno.name[:-2], None)
             if bound is None:
                 continue
-        print("setting mobility mix constraint for {} between {} and {}".format(techno.name, bound[0], bound[1]))
         var = model.techno_vars[techno.name]
-        setattr(model, f"constraint_mobility_mix_{techno.name}_lower", pyo.Constraint(expr=var >= bound[0]))
-        setattr(model, f"constraint_mobility_mix_{techno.name}_upper", pyo.Constraint(expr=var <= bound[1]))
+        for island in ["A", "B", "C"]:
+            output = techno.data_tech.loc["MPL_"+island]["out"]
+            if output == 0.0: continue
+            print("setting mobility mix constraint for {} between {} and {}".format(techno.name, bound[0], bound[1]))
+            setattr(model, f"constraint_mobility_mix_{techno.name}_lower", pyo.Constraint(expr=var*output >= 0.01*bound[0]*model.demand["MPL_"+island]))
+            setattr(model, f"constraint_mobility_mix_{techno.name}_upper", pyo.Constraint(expr=var*output <= 0.01*bound[1]*model.demand["MPL_"+island]))
+
+def set_constraint_mobility_absolute(model):
+    """
+    PRE : takes a pyomo model containing a list of techno objects stored in a list accessible through model.techno_objects
+    POST: set a constraint model.mobility_absolute for each carrier balance
+    """
+    for techno in model.techno_objects:
+        #extract the key and the bound from the mobility_absolute dictionary if the techno is in the dictionary
+        bound = model.mobility_absolute.get(techno.name, None)
+        if bound is None: 
+            bound = model.mobility_absolute.get(techno.name[:-2], None)
+            if bound is None:
+                continue
+        print("setting mobility absolute number constraint for {} between {} and {}".format(techno.name, bound[0], bound[1]))
+        var = model.techno_vars[techno.name]
+        setattr(model, f"constraint_mobility_absolute_{techno.name}_lower", pyo.Constraint(expr=var >= bound[0]))
+        setattr(model, f"constraint_mobility_absolute_{techno.name}_upper", pyo.Constraint(expr=var <= bound[1]))
         
 
 
