@@ -21,13 +21,29 @@ def set_carrier_constraints(model):
     model.elec_balance  = pyo.Constraint(rule=carrier_balance(model, "ELEC"))
     model.lth_balance   = pyo.Constraint(rule=carrier_balance(model, "LTH"))
     model.hth_balance   = pyo.Constraint(rule=carrier_balance(model, "HTH"))
-    model.mpl_balance    = pyo.Constraint(rule=carrier_balance(model, "MPL"))
+    for island in ["A", "B", "C"]:
+        setattr(model, f"mpl_balance_{island}", pyo.Constraint(rule=carrier_balance(model, f"MPL_{island}")))
+        setattr(model, f"mgl_balance_{island}", pyo.Constraint(rule=carrier_balance(model, f"MGL_{island}")))
     model.mps_balance    = pyo.Constraint(rule=carrier_balance(model, "MPS"))
-    model.mgl_balance   = pyo.Constraint(rule=carrier_balance(model, "MGL"))
     model.mgs_balance   = pyo.Constraint(rule=carrier_balance(model, "MGS"))
     model.h2_balance    = pyo.Constraint(rule=carrier_balance(model, "H2"))
     # for carrier in model.carriers:
     #     setattr(model, f"constraint_{carrier.lower()}", pyo.Constraint(rule=carrier_balance(model, carrier)))
+
+# def set_constraint_mobility_mix(model):
+#     """
+#     PRE : takes a pyomo model containing a list of techno objects stored in a list accessible through model.techno_objects
+#     POST: set a constraint model.mobility_mix for each carrier balance
+#     """
+#     for techno in model.techno_objects:
+#         #extract the key and the bound from the mobility_mix dictionary if the techno is in the dictionary
+#         bound = model.mobility_mix.get(techno.name, None)
+#         if bound is None: continue
+#         print("setting mobility mix constraint for {} between {} and {}".format(techno.name, bound[0], bound[1]))
+#         var = model.techno_vars[techno.name]
+#         output = techno.data_tech.loc["MPL"]["out"]
+#         setattr(model, f"constraint_mobility_mix_{techno.name}_lower", pyo.Constraint(expr=var*output >= bound[0]*model.demand["MPL"]))
+#         setattr(model, f"constraint_mobility_mix_{techno.name}_upper", pyo.Constraint(expr=var*output <= bound[1]*model.demand["MPL"]))
 
 def set_constraint_mobility_mix(model):
     """
@@ -37,13 +53,15 @@ def set_constraint_mobility_mix(model):
     for techno in model.techno_objects:
         #extract the key and the bound from the mobility_mix dictionary if the techno is in the dictionary
         bound = model.mobility_mix.get(techno.name, None)
-        if bound is None: continue
+        if bound is None: 
+            bound = model.mobility_mix.get(techno.name[:-2], None)
+            if bound is None:
+                continue
         print("setting mobility mix constraint for {} between {} and {}".format(techno.name, bound[0], bound[1]))
         var = model.techno_vars[techno.name]
-        output = techno.data_tech.loc["MPL"]["out"]
-        setattr(model, f"constraint_mobility_mix_{techno.name}_lower", pyo.Constraint(expr=var*output >= bound[0]*model.demand["MPL"]))
-        setattr(model, f"constraint_mobility_mix_{techno.name}_upper", pyo.Constraint(expr=var*output <= bound[1]*model.demand["MPL"]))
-       
+        setattr(model, f"constraint_mobility_mix_{techno.name}_lower", pyo.Constraint(expr=var >= bound[0]))
+        setattr(model, f"constraint_mobility_mix_{techno.name}_upper", pyo.Constraint(expr=var <= bound[1]))
+        
 
 
 def set_constraint_mobility_between_islands(model):

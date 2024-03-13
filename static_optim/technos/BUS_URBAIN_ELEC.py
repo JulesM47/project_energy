@@ -13,8 +13,8 @@ def BUS_URBAIN_ELEC(techno) :
 
     BUS_URBAIN_ELEC = techno(params, "BUS_URBAIN_ELEC")
 
-    load_factor = 0.2  # doit être un peu plus petit que BUS_ELEC
-    BUS_URBAIN_ELEC.data_tech.loc["MPL", "out"] = load_factor * BUS_URBAIN_ELEC.capacity
-    BUS_URBAIN_ELEC.data_tech.loc["ELEC", "in"] = 72   # MWh/year     MW = 120 kWh/100km * 60000 km/year
+    distance_year = 15795
+    BUS_URBAIN_ELEC.data_tech.loc["MPL_A", "out"] = 0.170586 # see excel
+    BUS_URBAIN_ELEC.data_tech.loc["ELEC", "in"] = distance_year * 1.2 / 1000  # MWh/year     (km / year) * 1.2 kWh/km / 1000 [MWh/year]
 
     return BUS_URBAIN_ELEC

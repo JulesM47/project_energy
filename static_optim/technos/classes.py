@@ -7,8 +7,8 @@ class techno():
     def __init__(self, params, name) -> None: 
         self.name = name
         self.data_tech = pd.DataFrame(columns=["index", "in", "out", "unit"])
-        self.data_tech["index"]=["ELEC", "LTH", "HTH", "MPL", "MPS", "MGL", "MGS", "H2"]
-        self.data_tech["unit"]=["MWh_e", "MWh_th", "MWh_th", "Mp-km", "Mp-km", "Mt-km", "Mt-km", "kg"]
+        self.data_tech["index"]=["ELEC",    "LTH",      "HTH",      "MPL_A", "MPL_B", "MPL_C", "MPS",   "MGL_A", "MGL_B", "MGL_C", "MGS",   "H2"]
+        self.data_tech["unit"]= ["MWh_e",   "MWh_th",   "MWh_th",   "Mp-km", "Mp-km", "Mp-km", "Mp-km", "Mt-km", "Mt-km", "Mt-km", "Mt-km", "kg"]
         self.data_tech.set_index("index", inplace=True)
         self.data_tech.fillna(0.0, inplace=True)  
         
@@ -17,7 +17,7 @@ class techno():
         # self.waste_conso.set_index("index", inplace=True)
         # self.waste_conso.fillna(0.0, inplace=True)
 
-    
+        self.diff_islands = False
         self.CAPEX      = params["CAPEX"]       #M€/MW      - nominal investement comprising the cost of the equipment, installation/development, grid connection, rent of land, compensation etc...
         self.VOM        = params["VOM"]         #M€/MWh     - variable operation and maintenance costs
         self.FOM        = params["FOM"]         #M€/MW/year - yearly fixed operation and maintenance costs

@@ -1,3 +1,5 @@
+import numpy as np
+
 def BIKE_ELEC(techno):
     # Shift Project
 
@@ -11,10 +13,17 @@ def BIKE_ELEC(techno):
               "capacity_unit": "Mpassenger . km",
               "land_use": 1.2}                      # [m²]                                                        source : https://www.dimensions.com/collection/bicycles-bikes
 
-    BIKE_ELEC = techno(params, "BIKE_ELEC")
-    annual_mobility = 1 * 10 * 7 * 52 #[pkm/year] 6km, 6 times a week
-    load_factor = annual_mobility / (BIKE_ELEC.capacity * 1e6)  
-    BIKE_ELEC.data_tech.loc["MPL", "out"] = load_factor * BIKE_ELEC.capacity
-    BIKE_ELEC.data_tech.loc["ELEC", "in"] = (annual_mobility * 0.67e-3)/100    # [MWh/year] 0.67kWh/100km at 25km/h https://www.tandem.ch/blog/le-velo-electrique-est-il-un-objet-durable-resume
+    BIKE_ELEC = []
+    islands = ["A", "B", "C"]
+    distance_year = [15795, 4380, 1825] 
+    MPL = list(np.array(distance_year) * 1e-6)               # Mpassenger * km
 
+    for i in range(len(islands)):
+        BIKE_ELEC.append(techno(params, "BIKE_ELEC_"+islands[i]))
+        set_bike(islands[i], BIKE_ELEC[i], distance_year[i], MPL[i])
     return BIKE_ELEC
+
+def set_bike(island, bike, distance_year, MPL):
+    bike.data_tech.loc["MPL_"+island, "out"] = MPL
+    bike.data_tech.loc["ELEC", "in"] = distance_year * 0.67e-3 / 100 # [MWh/year] 0.67kWh/100km
+    bike.diff_islands = True

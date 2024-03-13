@@ -11,11 +11,28 @@ def print_results(model):
     data = pd.DataFrame(columns=headers)
     for i in range(len(model.techno_objects)):
         techno = model.techno_objects[i]
-        n = model.techno_vars[techno.name]
-        data = data._append({"Technology": techno.name, "Installed capacity": list(n * np.array(techno.capacity)) if type(techno.capacity) == list else [n * np.array(techno.capacity)], "Units": techno.capacity_unit, "Total Cost [M€/year]": techno.annualized_cost * n, "# units": n, "Object": techno}, ignore_index=True)
+        name = techno.name
+        if name[-2:] in ["_A", "_B", "_C"]:
+
+            if data.loc[data["Technology"] == name[:-2]].empty :
+                n = model.techno_vars[techno.name]
+                data = data._append({"Technology": techno.name[:-2], "Installed capacity": list(n * np.array(techno.capacity)) if type(techno.capacity) == list else [n * np.array(techno.capacity)], "Units": techno.capacity_unit, "Total Cost [M€/year]": techno.annualized_cost * n, "# units": n, "Object": techno}, ignore_index=True)
+
+            else: 
+                n = model.techno_vars[techno.name]
+                idx = data.loc[data["Technology"] == name[:-2]].index[0]
+                data["Installed capacity"][idx][0] += n * techno.capacity
+                data["Total Cost [M€/year]"][idx] += techno.annualized_cost * n
+                data["# units"][idx] += n
+
+        else:
+            n = model.techno_vars[techno.name]
+            data = data._append({"Technology": techno.name, "Installed capacity": list(n * np.array(techno.capacity)) if type(techno.capacity) == list else [n * np.array(techno.capacity)], "Units": techno.capacity_unit, "Total Cost [M€/year]": techno.annualized_cost * n, "# units": n, "Object": techno}, ignore_index=True)
+
 
     data.sort_values("Total Cost [M€/year]", inplace=True, ascending=False)
     total_cost = data["Total Cost [M€/year]"].sum()
+
 
     if model.debug:
         table = tabulate(data, headers="keys", tablefmt='grid', showindex=False)

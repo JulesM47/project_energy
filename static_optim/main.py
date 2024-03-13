@@ -10,7 +10,6 @@ from functions.objective import define_objective
 #============================= files import =================================
 from technos.PV import PV
 from technos.WT import WT
-from technos.BUS_ELEC import BUS_ELEC
 from technos.CAR_BEV import CAR_BEV
 from technos.HP_DEC_7k import HP_DEC_7k
 from technos.HP_DEC_FLOOR_7k import HP_DEC_FLOOR_7k
@@ -35,17 +34,34 @@ model = pyo.ConcreteModel("Arran Islands Static")
 Foreword and convention
 The default scales are MW, MWh, Mpassenger (refer to energy scope data)
 """
+# Subscript:
+# A for inishmore
+# B for inishmaan
+# C for inisheer
 
 model.carriers              = ["ELEC", "LTH", "HTH", "MPL", "MPS", "MGL", "MGS"]
-model.demand                = {"ELEC": 3026.709, "LTH": 9066.43, "HTH": 55, "MPL": 5.36, "MPS": 6.72, "MGL": 0.156,"MGS": 0.188, "H2": 0}
-model.techno_files          = [PV, WT, BUS_ELEC, CAR_BEV, HP_DEC_7k, BIKE_ELEC, HP_DEC_FLOOR_7k,CHP_STIRLING_BIOMASS_40k, CHP_WASTE_8M, CHP_WASTE_10k, BOAT_H2, ELEC_to_H2, H2_IND_BOILER, LIGHT_EV_TRUCK, BUS_URBAIN_ELEC, MOTO_ELEC]
-model.techno_objects        = [file(techno) for file in model.techno_files]
+model.demand                = {"ELEC": 3026.709,
+                                "LTH": 9066.43, 
+                                "HTH": 55, 
+                                "MPL_A": 5.85342, "MPL_B": 0.06643, "MPL_C": 0.058254,
+                                "MPS": 6.72, 
+                                "MGL_A": 0.149504, "MGL_B": 0.010512, "MGL_C": 0.007008,
+                                "MGS": 0.188, 
+                                "H2": 0}
+model.techno_files          = [PV, WT, CAR_BEV, HP_DEC_7k, BIKE_ELEC, HP_DEC_FLOOR_7k,CHP_STIRLING_BIOMASS_40k, CHP_WASTE_8M, CHP_WASTE_10k, BOAT_H2, ELEC_to_H2, H2_IND_BOILER, LIGHT_EV_TRUCK, BUS_URBAIN_ELEC, MOTO_ELEC]
+
+model.techno_objects        = []
+for file in model.techno_files:
+    obj = file(techno)
+    model.techno_objects += [obj] if type(obj) != list else obj
+    
 model.techno_vars           = {}
 model.debug                 = False  #print results in the files
 model.savefig               = False  #save the results in a file
-model.mobility_mix          = {"CAR_BEV"    : [0.3,1], #choice min-max
-                               "BUS_ELEC"   : [0,0.8],
-                               "BIKE_ELEC"  : [0, 0.3]} # 30% of bike UK      source : https://discerningcyclist.com/bicycle-usage-statistics-by-country/
+
+# default case:
+model.mobility_mix          = {"BUS_URBAIN_ELEC"   : [0,30],
+                               "BIKE_ELEC"  : [0, 0]} # 30% of bike UK      source : https://discerningcyclist.com/bicycle-usage-statistics-by-country/
 
 define_variables(model)
 define_constraints(model)

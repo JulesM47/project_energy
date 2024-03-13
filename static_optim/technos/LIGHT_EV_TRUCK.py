@@ -7,10 +7,12 @@ def LIGHT_EV_TRUCK(techno):
     #[4] energyscope
 
 
-    range = (230+307)/2         #km mean from[2]
+    range_truck = (230+307)/2         #km mean from[2]
     payload = 1.611             #t  [2]
     battery_capacity = 0.0680   #MWh [3]
     average_speed    = 50       #km/h supposedf
+
+    MWh_per_km = battery_capacity/range_truck # [3]
 
     params = {"CAPEX": 0.07,        #M€        [1]
               "VOM": 0,
@@ -19,12 +21,20 @@ def LIGHT_EV_TRUCK(techno):
               "capacity": payload*8760*average_speed/1e6,    
               "capacity_unit": "Mt-km"}        
     
-    LIGHT_EV_TRUCK = techno(params, "LIGHT_EV_TRUCK")
-    load_factor = 0.23 # 5/7 days 8h/day   
-    LIGHT_EV_TRUCK.other_params["battery_capacity"] = battery_capacity
-    LIGHT_EV_TRUCK.other_params["range"] = range
-    LIGHT_EV_TRUCK.other_params["payload"] = payload
 
-    LIGHT_EV_TRUCK.data_tech.loc["MGL", "out"]  = load_factor * LIGHT_EV_TRUCK.capacity
-    LIGHT_EV_TRUCK.data_tech.loc["ELEC", "in"] = 8760*average_speed/range*load_factor*battery_capacity #h * km/h / km * load_factor * MWh
+    LIGHT_EV_TRUCK = []
+    islands = ["A", "B", "C"]
+    distance_year = [11680, 3285, 2190] # see excel
+    MGL = [0.009344, 0.002628, 0.001752]
+
+    for i in range(len(islands)):
+        LIGHT_EV_TRUCK.append(techno(params, "LIGHT_EV_TRUCK_"+islands[i]))
+        set_truck(LIGHT_EV_TRUCK[i], islands[i], distance_year[i], MGL[i], MWh_per_km)
+
     return LIGHT_EV_TRUCK   
+
+
+def set_truck(truck, island, distance_year, MGL, MWh_per_km):
+    truck.data_tech.loc["MGL_"+island, "out"] = MGL
+    truck.data_tech.loc["ELEC", "in"] = distance_year * MWh_per_km 
+    truck.diff_islands = True
