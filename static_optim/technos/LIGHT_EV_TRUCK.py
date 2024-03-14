@@ -6,14 +6,14 @@ def LIGHT_EV_TRUCK(techno):
     payload = 3.6-1.49          #max 3.6t total
     battery_capacity = 42       #kWh
     consumption      = 21       #kWh/100km
-    average_speed    = 50       #km/h supposed
+    average_speed    = 40       #km/h supposed
     MWh_per_km       = (consumption/100) /1000
 
-    params = {"CAPEX": 0.0027,        #M€        
+    params = {"CAPEX": 27e-3,        # [M€]        
               "VOM": 0,
-              "FOM": 0.0027*0.03,     
+              "FOM": (27e-3) * 0.03, # [M€/y]    
               "lifetime": 15,       #[4] 
-              "capacity": payload*average_speed/1e6*0.5,    
+              "capacity": payload/1e6 * average_speed * 8760,  #capacity max, facteur 1/2 à mettre autre part
               "capacity_unit": "Mt-km"}        
     
 
