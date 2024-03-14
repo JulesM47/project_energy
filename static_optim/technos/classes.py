@@ -7,7 +7,7 @@ class techno():
     def __init__(self, params, name) -> None: 
         self.name = name
         self.data_tech = pd.DataFrame(columns=["index", "in", "out", "unit"])
-        self.data_tech["index"]=["ELEC",    "LTH",      "HTH",      "MPL_A", "MPL_B", "MPL_C", "MPS",   "MGL_A", "MGL_B", "MGL_C", "MGS",   "H2", "CH4"    ]
+        self.data_tech["index"]=["ELEC",    "LTH",      "HTH",      "MPL_A", "MPL_B", "MPL_C", "MPS",   "MGL_A", "MGL_B", "MGL_C", "MGS",   "H2", "CH4"]
         self.data_tech["unit"]= ["MWh_e",   "MWh_th",   "MWh_th",   "Mp-km", "Mp-km", "Mp-km", "Mp-km", "Mt-km", "Mt-km", "Mt-km", "Mt-km", "kg", "MWh_CH4"]
         self.data_tech.set_index("index", inplace=True)
         self.data_tech.fillna(0.0, inplace=True)  

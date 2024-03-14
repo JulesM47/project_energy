@@ -17,6 +17,6 @@ def WASTE_to_CH4_10(techno):
 
    
    WASTE_to_CH4_10.data_tech.loc["CH4", "out"]   =  WASTE_to_CH4_10.capacity_CH4 * 8760 * load_factor # [MWh CH4/year]
-   WASTE_to_CH4_10.data_tech.loc["WASTE", "in"]  =  WASTE_to_CH4_10.data_tech.loc["CH4", "out"]       # [MWh CH4/year]
+   WASTE_to_CH4_10.data_tech.loc["Waste", "in"]    =  WASTE_to_CH4_10.data_tech.loc["CH4", "out"]       # [MWh CH4/year]
 
    return WASTE_to_CH4_10

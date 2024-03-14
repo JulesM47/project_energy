@@ -79,7 +79,7 @@ def set_constraint_mobility_between_islands(model):
     setattr(model, f"constraint_mobility_between_islands_Boat", pyo.Constraint(expr=var >= 1))
 
 def set_constraint_input_waste(model):
-    model.max_food_w    = pyo.Constraint(rule=maxOrganic(model))
+    model.max_waste    = pyo.Constraint(rule=maxOrganic(model))
 
 def carrier_balance(model, carrier):
     """
@@ -108,7 +108,6 @@ def maxOrganic(model):
         supply += available_inputs[type_of_waste] * methanogene_capacity[type_of_waste]
     for techno in model.techno_objects:
         if techno.name in ["WASTE_to_CH4_10"]: 
-            demand += techno.data_tech.loc["WASTE"]["in"]*model.techno_vars[techno.name] * 1e3 / 11 # 1e3 [kwh/Mwh] & 11 [kWh/Nm^3_CH4]
-    print("SUPPLY:",supply, "\n", "DEMAND:", demand)
+            demand += techno.data_tech.loc["Waste"]["in"]*model.techno_vars[techno.name] * 1e3 / 11 # 1e3 [kwh/Mwh] & 11 [kWh/Nm^3_CH4]
     return demand <= supply
 
