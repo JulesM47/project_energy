@@ -18,7 +18,7 @@ def CAR_GNV(techno):
     MPL = [0.006132, 0.002555, 0.001533]
 
     for i in range(len(islands)):
-        CAR_GNV.append(techno(params, "CAR_BEV_"+islands[i]))
+        CAR_GNV.append(techno(params, "CAR_GNV_"+islands[i]))
         set_car(CAR_GNV[i], islands[i], distance_year[i], MPL[i])
 
     return CAR_GNV

@@ -23,6 +23,7 @@ from technos.H2_IND_BOILER import H2_IND_BOILER
 from technos.BIKE_ELEC import BIKE_ELEC
 from technos.LIGHT_EV_TRUCK import LIGHT_EV_TRUCK
 from technos.BUS_URBAIN_ELEC import BUS_URBAIN_ELEC
+from technos.BUS_URBAIN_GNV import BUS_URBAIN_GNV
 from technos.MOTO_ELEC import MOTO_ELEC
 from technos.MINIBUS_ELEC import MINIBUS_ELEC
 from technos.classes import techno
@@ -52,7 +53,7 @@ model.demand                = {"ELEC": 3026.709,
                                 "H2": 0,
                                 "CH4":0}
 
-model.techno_files          = [PV, WT, CAR_BEV, CAR_GNV , HP_DEC_7k, BIKE_ELEC, HP_DEC_FLOOR_7k,CHP_STIRLING_BIOMASS_40k, CHP_CH4_10k, WASTE_to_CH4_10 ,BOAT_H2, ELEC_to_H2, H2_IND_BOILER, LIGHT_EV_TRUCK, MOTO_ELEC, MINIBUS_ELEC, BUS_URBAIN_ELEC]
+model.techno_files          = [PV, WT, CAR_BEV, CAR_GNV , HP_DEC_7k, BIKE_ELEC, HP_DEC_FLOOR_7k,CHP_STIRLING_BIOMASS_40k, CHP_CH4_10k, WASTE_to_CH4_10 ,BOAT_H2, ELEC_to_H2, H2_IND_BOILER, LIGHT_EV_TRUCK, MOTO_ELEC, MINIBUS_ELEC, BUS_URBAIN_ELEC, BUS_URBAIN_GNV]
 
 model.techno_objects        = []
 for file in model.techno_files:
