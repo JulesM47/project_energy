@@ -5,9 +5,9 @@ def LIGHT_EV_TRUCK(techno):
     range_truck = 200            
     payload = 3.6-1.49          #max 3.6t total
     battery_capacity = 42       #kWh
-    consumtpion      = 21       #kWh/100km
+    consumption      = 21       #kWh/100km
     average_speed    = 50       #km/h supposed
-
+    MWh_per_km       = (consumption/100) /1000
 
     params = {"CAPEX": 0.0027,        #M€        
               "VOM": 0,
