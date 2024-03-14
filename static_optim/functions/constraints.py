@@ -11,7 +11,8 @@ def define_constraints(model):
     if model.mobility_mix != None: set_constraint_mobility_mix(model)
     if model.mobility_absolute != None: set_constraint_mobility_absolute(model)
     set_constraint_mobility_between_islands(model)
-    set_constraint_input_waste(model)
+    model.ch4_production  = pyo.Constraint(rule=maxCH4production(model))
+
 
 
 def set_carrier_constraints(model):
@@ -28,6 +29,7 @@ def set_carrier_constraints(model):
     model.mps_balance    = pyo.Constraint(rule=carrier_balance(model, "MPS"))
     model.mgs_balance   = pyo.Constraint(rule=carrier_balance(model, "MGS"))
     model.h2_balance    = pyo.Constraint(rule=carrier_balance(model, "H2"))
+    model.ch4_balance   = pyo.Constraint(rule=carrier_balance(model, "CH4"))
     # for carrier in model.carriers:
     #     setattr(model, f"constraint_{carrier.lower()}", pyo.Constraint(rule=carrier_balance(model, carrier)))
 
@@ -78,9 +80,6 @@ def set_constraint_mobility_between_islands(model):
     var = model.techno_vars["BOAT_H2"]
     setattr(model, f"constraint_mobility_between_islands_Boat", pyo.Constraint(expr=var >= 1))
 
-def set_constraint_input_waste(model):
-    model.max_waste    = pyo.Constraint(rule=maxOrganic(model))
-
 def carrier_balance(model, carrier):
     """
     PRE : takes a pyomo model containing a list of techno objects stored in a list accessible through model.techno_objects
@@ -99,15 +98,23 @@ def carrier_balance(model, carrier):
     if model.debug : print("{} balance : supply = {} | demand = {} \n".format(carrier, supply, demand))
     return demand == supply
 
-def maxOrganic(model):
+def maxCH4production(model):
     available_inputs  =  {"Food": 370, "P&C": 460, "Timber": 0}     # {"Type of waste": [t of intrant]}
     methanogene_capacity = {"Food": 115, "P&C": 300, "Timber": 279} # {"Type of waste": [Nm^3_CH4/t of intrant]}
-    demand  = 0
-    supply  = 0
+    MWh_CH4_factor  = 11/1e3 # MWh/Nm^3_CH4
+    supply  = 0 #MWhCH4
     for type_of_waste in available_inputs.keys():
-        supply += available_inputs[type_of_waste] * methanogene_capacity[type_of_waste]
+        supply += available_inputs[type_of_waste] * methanogene_capacity[type_of_waste]*MWh_CH4_factor
+    
     for techno in model.techno_objects:
         if techno.name in ["WASTE_to_CH4_10"]: 
-            demand += techno.data_tech.loc["Waste"]["in"]*model.techno_vars[techno.name] * 1e3 / 11 # 1e3 [kwh/Mwh] & 11 [kWh/Nm^3_CH4]
-    return demand <= supply
+            tech_out   = techno.data_tech.loc["CH4"]["out"]
+            CH4_output = tech_out*model.techno_vars[techno.name] 
+    return supply >= CH4_output
+
+    # for techno in model.techno_objects:
+    #     if techno.name in ["WASTE_to_CH4_10"]: 
+    #         demand += techno.data_tech.loc["WASTE"]["in"]*model.techno_vars[techno.name] * 1e3 / 11 # 1e3 [kwh/Mwh] & 11 [kWh/Nm^3_CH4]
+    # print("SUPPLY:",supply, "\n", "DEMAND:", demand)
+    # return demand <= supply
 
