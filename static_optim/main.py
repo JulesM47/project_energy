@@ -14,8 +14,8 @@ from technos.CAR_BEV import CAR_BEV
 from technos.HP_DEC_7k import HP_DEC_7k
 from technos.HP_DEC_FLOOR_7k import HP_DEC_FLOOR_7k
 from technos.CHP_STIRLING_BIOMASS_40k import CHP_STIRLING_BIOMASS_40k
-from technos.CHP_WASTE_8M import CHP_WASTE_8M
-from technos.CHP_WASTE_10k import CHP_WASTE_10k
+from technos.CHP_CH4_10k import CHP_CH4_10k
+from static_optim.technos.WASTE_to_CH4_10 import WASTE_to_CH4_10
 from technos.BOAT_H2 import BOAT_H2
 from technos.ELEC_to_H2 import ELEC_to_H2
 from technos.H2_IND_BOILER import H2_IND_BOILER
@@ -49,7 +49,7 @@ model.demand                = {"ELEC": 3026.709,
                                 "MGL_A": 0.149504, "MGL_B": 0.010512, "MGL_C": 0.007008,
                                 "MGS": 0.188, 
                                 "H2": 0}
-model.techno_files          = [PV, WT, CAR_BEV, HP_DEC_7k, BIKE_ELEC, HP_DEC_FLOOR_7k,CHP_STIRLING_BIOMASS_40k, CHP_WASTE_8M, CHP_WASTE_10k, BOAT_H2, ELEC_to_H2, H2_IND_BOILER, LIGHT_EV_TRUCK, MOTO_ELEC, MINIBUS_ELEC]
+model.techno_files          = [PV, WT, CAR_BEV, HP_DEC_7k, BIKE_ELEC, HP_DEC_FLOOR_7k,CHP_STIRLING_BIOMASS_40k, CHP_CH4_10k, WASTE_to_CH4_10 ,BOAT_H2, ELEC_to_H2, H2_IND_BOILER, LIGHT_EV_TRUCK, MOTO_ELEC, MINIBUS_ELEC]
 
 model.techno_objects        = []
 for file in model.techno_files:

@@ -11,7 +11,7 @@ def CHP_STIRLING_BIOMASS_40k(techno):
               "lifetime": 15,           # [years]
               "capacity": [0.04, 0.12], # SEE BELOW 
               "capacity_e": 0.04,       # [MW_e]
-              "capacity_h": 0.12,       # [MW_h]    to verify  
+              "capacity_h": 0.12,       # [MW_h]   
               "capacity_unit": ["MW_e", "MW_th"],
               "land_use": 1.04}      # [(m^2)]       (only the engine)
     
@@ -19,8 +19,9 @@ def CHP_STIRLING_BIOMASS_40k(techno):
     CHP_STIRLING_BIOMASS_40k.capacity_e = params["capacity_e"]
     CHP_STIRLING_BIOMASS_40k.capacity_h = params["capacity_h"]
     load_factor = 0.931 #max
-    CHP_STIRLING_BIOMASS_40k.other_params = {"factor_elec_to_waste": 100/22}
 
-    CHP_STIRLING_BIOMASS_40k.data_tech.loc["LTH", "out"]    = load_factor * CHP_STIRLING_BIOMASS_40k.capacity_h * 8760 # [MWh_h/year]          
-    CHP_STIRLING_BIOMASS_40k.data_tech.loc["ELEC", "out"]   = load_factor * CHP_STIRLING_BIOMASS_40k.capacity_e * 8760 # [MWh_e/year]
+    CHP_STIRLING_BIOMASS_40k.data_tech.loc["ELEC", "out"]   = load_factor * CHP_STIRLING_BIOMASS_40k.capacity_e * 8760          # [MWh_e/year]
+    CHP_STIRLING_BIOMASS_40k.data_tech.loc["LTH", "out"]    = load_factor * CHP_STIRLING_BIOMASS_40k.capacity_h * 8760          # [MWh_h/year]          
+    CHP_STIRLING_BIOMASS_40k.data_tech.loc["CH4", "in"]     = CHP_STIRLING_BIOMASS_40k.data_tech.loc["ELEC", "out"] * 100/22    # [MWh_CH4/year]
+
     return CHP_STIRLING_BIOMASS_40k

@@ -63,7 +63,9 @@ def barchart_costs(model):
              "CAR_BEV": "Car EV",
              "MINIBUS_ELEC": "Minibus elec",
              "BUS_ELEC": "E Bus",
-             "CHP_STIRLING_BIOMASS_40k": "CHP biomass",
+             "CHP_STIRLING_BIOMASS_40k": "big CHP",
+             "CHP_CH4_10k": "small CHP",
+             "WASTE_to_CH4_10": "biomethanization",
              "LIGHT_EV_TRUCK": "EV truck",
              "PV": "PV",
              "WT": "WT",
@@ -85,7 +87,7 @@ def barchart_costs(model):
         elif name in ["BUS_ELEC", "CAR_BEV", "BOAT_H2", "LIGHT_EV_TRUCK", "BIKE_ELEC", "BUS_URBAIN_ELEC", "MINIBUS_ELEC"]:
             color = colors[2]
 
-        elif name in ["CHP_STIRLING_BIOMASS_40k"]:
+        elif name in ["CHP_STIRLING_BIOMASS_40k", "CHP_CH4_10k", "WASTE_to_CH4_10"]:
             color = colors[-2]
         elif name in ["ELEC_to_H2"]:
             color = colors[-1]
