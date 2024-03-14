@@ -61,6 +61,7 @@ def barchart_costs(model):
 
     names = {"HP_DEC_FLOOR_7k": "HP dec floor",
              "CAR_BEV": "Car EV",
+             "CAR_GNV": "Car GNV",
              "MINIBUS_ELEC": "Minibus elec",
              "BUS_ELEC": "E Bus",
              "CHP_STIRLING_BIOMASS_40k": "big CHP",
@@ -75,7 +76,7 @@ def barchart_costs(model):
              "BIKE_ELEC": "E bike",
              "BUS_URBAIN_ELEC": "Bus urbain elec"
              }
-    colors= colors[0:3] + [colors[-2]] + [colors[-1]]
+    colors= colors[0:3] + [colors[-3]] + [colors[-2]] + [colors[-1]]
     for _,row in model.tab_data.iterrows():
         name = row["Technology"]
 
@@ -84,12 +85,14 @@ def barchart_costs(model):
             color = colors[0]
         elif name in ["HP_DEC_7k", "HP_DEC_FLOOR_7k", "H2_IND_BOILER"]:
             color = colors[1]
-        elif name in ["BUS_ELEC", "CAR_BEV", "BOAT_H2", "LIGHT_EV_TRUCK", "BIKE_ELEC", "BUS_URBAIN_ELEC", "MINIBUS_ELEC"]:
+        elif name in ["BUS_ELEC", "CAR_BEV", "CAR_GNV", "BOAT_H2", "LIGHT_EV_TRUCK", "BIKE_ELEC", "BUS_URBAIN_ELEC", "MINIBUS_ELEC"]:
             color = colors[2]
 
-        elif name in ["CHP_STIRLING_BIOMASS_40k", "CHP_CH4_10k", "WASTE_to_CH4_10"]:
-            color = colors[-2]
+        elif name in ["CHP_STIRLING_BIOMASS_40k", "CHP_CH4_10k"]:
+            color = colors[-3]
         elif name in ["ELEC_to_H2"]:
+            color = colors[-2]
+        elif name in ["WASTE_to_CH4_10"]:
             color = colors[-1]
 
         ax.barh(names[name], row["Total Cost [M€/year]"], color=color)
@@ -98,7 +101,7 @@ def barchart_costs(model):
     plt.title("Annualized costs [M€]")
 
     legend = [plt.Rectangle((0, 0), 1, 1, fc=colors[i]) for i in range(len(colors))]
-    plt.legend(legend, ["Elec", "Heat", "Mobility", "Elec & Heat", "Elec to $H_2$"])
+    plt.legend(legend, ["Elec", "Heat", "Mobility", "Elec & Heat", "Elec to $H_2$", "Waste to $CH_4$"])
 
     if model.savefig: plt.savefig("plots/annualized_costs.pdf", bbox_inches='tight')
     plt.show()

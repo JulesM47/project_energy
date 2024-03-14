@@ -101,8 +101,8 @@ def carrier_balance(model, carrier):
 def maxCH4production(model):
     available_inputs  =  {"Food": 370, "P&C": 460, "Timber": 0}     # {"Type of waste": [t of intrant]}
     methanogene_capacity = {"Food": 115, "P&C": 300, "Timber": 279} # {"Type of waste": [Nm^3_CH4/t of intrant]}
-    MWh_CH4_factor  = 11/1e3 # MWh/Nm^3_CH4
-    supply  = 0 #MWhCH4
+    MWh_CH4_factor  = 11/1e3 # [MWh/Nm^3_CH4]
+    supply  = 0 # [MWhCH4]
     for type_of_waste in available_inputs.keys():
         supply += available_inputs[type_of_waste] * methanogene_capacity[type_of_waste]*MWh_CH4_factor
     

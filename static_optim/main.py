@@ -11,6 +11,7 @@ from functions.objective import define_objective
 from technos.PV import PV
 from technos.WT import WT
 from technos.CAR_BEV import CAR_BEV
+from technos.CAR_GNV import CAR_GNV
 from technos.HP_DEC_7k import HP_DEC_7k
 from technos.HP_DEC_FLOOR_7k import HP_DEC_FLOOR_7k
 from technos.CHP_STIRLING_BIOMASS_40k import CHP_STIRLING_BIOMASS_40k
@@ -51,7 +52,7 @@ model.demand                = {"ELEC": 3026.709,
                                 "H2": 0,
                                 "CH4":0}
 
-model.techno_files          = [PV, WT, CAR_BEV, HP_DEC_7k, BIKE_ELEC, HP_DEC_FLOOR_7k,CHP_STIRLING_BIOMASS_40k, CHP_CH4_10k, WASTE_to_CH4_10 ,BOAT_H2, ELEC_to_H2, H2_IND_BOILER, LIGHT_EV_TRUCK, MOTO_ELEC, MINIBUS_ELEC, BUS_URBAIN_ELEC]
+model.techno_files          = [PV, WT, CAR_BEV, CAR_GNV , HP_DEC_7k, BIKE_ELEC, HP_DEC_FLOOR_7k,CHP_STIRLING_BIOMASS_40k, CHP_CH4_10k, WASTE_to_CH4_10 ,BOAT_H2, ELEC_to_H2, H2_IND_BOILER, LIGHT_EV_TRUCK, MOTO_ELEC, MINIBUS_ELEC, BUS_URBAIN_ELEC]
 
 model.techno_objects        = []
 for file in model.techno_files:
@@ -72,9 +73,10 @@ if CASE == cases["DEFAULT"]:
     model.mobility_absolute    = {"MINIBUS_ELEC"   : [0,30],
                                "BIKE_ELEC"  : [0, 0]} # 30% of bike UK      source : https://discerningcyclist.com/bicycle-usage-statistics-by-country/
 elif CASE == cases["SCENARIO_1"]:
-    model.mobility_mix  = {"CAR_BEV"  : [0, 100],
-                        "BIKE_ELEC"  : [0, 30],
-                        "MINIBUS_ELEC" : [0, 80]}
+    model.mobility_mix  = { "CAR_BEV":      [0, 100],
+                            "CAR_GNV":      [0, 100],
+                            "BIKE_ELEC":    [0, 30],
+                            "MINIBUS_ELEC": [0, 80]}
 print(model.techno_objects[2])
 
 define_variables(model)
