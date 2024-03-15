@@ -81,6 +81,8 @@ elif CASE == cases["SCENARIO_1"]:
                             "MINIBUS_ELEC": [0, 80]}
 print(model.techno_objects[2])
 
+model.hp_mix = {"HP_DEC_FLOOR_7k": [0, 20], "HP_DEC_7k": [0, 80]}
+
 define_variables(model)
 define_constraints(model)
 define_objective(model)

@@ -60,6 +60,7 @@ def barchart_costs(model):
     model.tab_data.sort_values("Total Cost [M€/year]", inplace=True)
 
     names = {"HP_DEC_FLOOR_7k": "HP dec floor",
+             "HP_DEC_7k": "HP dec",
              "CAR_BEV": "Car EV",
              "CAR_GNV": "Car GNV",
              "MINIBUS_ELEC": "Minibus elec",

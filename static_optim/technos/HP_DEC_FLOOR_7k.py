@@ -3,7 +3,7 @@ def HP_DEC_FLOOR_7k(techno):
 
     # Source : https://ens.dk/en/our-services/projections-and-models/technology-data/technology-data-individual-heating-plants
     params = {"CAPEX": 0.01451, # [M€]
-              "FOM": 0.000287,  # [M€/y] 
+              "FOM": 2.87e-4,  # [M€/y] 
               "VOM": 0,         # [M€]          
               "lifetime": 20,   # [years]    
               "capacity": 0.007,# [MW]

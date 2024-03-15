@@ -12,6 +12,7 @@ def define_constraints(model):
     if model.mobility_absolute != None: set_constraint_mobility_absolute(model)
     set_constraint_mobility_between_islands(model)
     model.ch4_production  = pyo.Constraint(rule=maxCH4production(model))
+    set_consrtaint_HP(model)
 
 
 
@@ -52,6 +53,22 @@ def set_constraint_mobility_mix(model):
             print("setting mobility mix constraint for {} between {} and {}".format(techno.name, bound[0], bound[1]))
             setattr(model, f"constraint_mobility_mix_{techno.name}_lower", pyo.Constraint(expr=var*output >= 0.01*bound[0]*model.demand["MPL_"+island]))
             setattr(model, f"constraint_mobility_mix_{techno.name}_upper", pyo.Constraint(expr=var*output <= 0.01*bound[1]*model.demand["MPL_"+island]))
+
+def set_consrtaint_HP(model):
+    for techno in model.techno_objects:
+        bound = model.hp_mix.get(techno.name, None)
+        if bound is None:
+            bound = model.mobility_mix.get(techno.name[:-2], None)
+            if bound is None:
+                continue
+        var = model.techno_vars[techno.name]
+        output = techno.data_tech.loc["LTH"]["out"]
+        if output == 0.0: continue
+        print("setting hp mix constraint for {} between {} and {}".format(techno.name, bound[0], bound[1]))
+        setattr(model, f"constraint_hp_mix_{techno.name}_lower", pyo.Constraint(expr=var*output >= 0.01*bound[0]*model.demand["LTH"]))
+        setattr(model, f"constraint_hp_mix_{techno.name}_upper", pyo.Constraint(expr=var*output <= 0.01*bound[1]*model.demand["LTH"]))
+        
+
 
 def set_constraint_mobility_absolute(model):
     """
