@@ -9,7 +9,8 @@ def MINIBUS_ELEC(techno) :
               "lifetime": 15,           # default
               "capacity": 28.032,       # Mpassenger * km/h * h = Mpassenger * mean speed * hour in 1 year = 80 * 40 * 8760
               "capacity_unit": "Mpassenger . km",
-              "land_use" : 10}      # m²
+              "land_use" : 10,
+              "display_name": "E-minibus"}      # m²
 
     MINIBUS_ELEC = techno(params, "MINIBUS_ELEC")
 

@@ -14,7 +14,8 @@ def LIGHT_EV_TRUCK(techno):
               "FOM": (27e-3) * 0.03, # [M€/y]    
               "lifetime": 15,       #[4] 
               "capacity": payload/1e6 * average_speed * 8760,  #capacity max, facteur 1/2 à mettre autre part
-              "capacity_unit": "Mt-km"}        
+              "capacity_unit": "Mt-km",
+              "display_name": "E-truck"}        
     
 
     LIGHT_EV_TRUCK = []

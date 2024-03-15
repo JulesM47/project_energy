@@ -39,14 +39,14 @@ def set_constraint_mobility_mix(model):
     PRE : takes a pyomo model containing a list of techno objects stored in a list accessible through model.techno_objects
     POST: set a constraint model.mobility_mix for each carrier balance
     """
-    for techno in model.techno_objects:
+    for techno in model.techno_objects.values():
         #extract the key and the bound from the mobility_mix dictionary if the techno is in the dictionary
         bound = model.mobility_mix.get(techno.name, None)
         if bound is None:
             bound = model.mobility_mix.get(techno.name[:-2], None)
             if bound is None:
                 continue
-        var = model.techno_vars[techno.name]
+        var = model.techno_objects[techno.name].var
         for island in ["A", "B", "C"]:
             output = techno.data_tech.loc["MPL_"+island]["out"]
             if output == 0.0: continue
@@ -55,13 +55,11 @@ def set_constraint_mobility_mix(model):
             setattr(model, f"constraint_mobility_mix_{techno.name}_upper", pyo.Constraint(expr=var*output <= 0.01*bound[1]*model.demand["MPL_"+island]))
 
 def set_consrtaint_HP(model):
-    for techno in model.techno_objects:
+    for techno in model.techno_objects.values():
         bound = model.hp_mix.get(techno.name, None)
         if bound is None:
-            bound = model.mobility_mix.get(techno.name[:-2], None)
-            if bound is None:
-                continue
-        var = model.techno_vars[techno.name]
+            continue
+        var = model.techno_objects[techno.name].var
         output = techno.data_tech.loc["LTH"]["out"]
         if output == 0.0: continue
         print("setting hp mix constraint for {} between {} and {}".format(techno.name, bound[0], bound[1]))
@@ -75,7 +73,7 @@ def set_constraint_mobility_absolute(model):
     PRE : takes a pyomo model containing a list of techno objects stored in a list accessible through model.techno_objects
     POST: set a constraint model.mobility_absolute for each carrier balance
     """
-    for techno in model.techno_objects:
+    for techno in model.techno_objects.values():
         #extract the key and the bound from the mobility_absolute dictionary if the techno is in the dictionary
         bound = model.mobility_absolute.get(techno.name, None)
         if bound is None: 
@@ -83,7 +81,7 @@ def set_constraint_mobility_absolute(model):
             if bound is None:
                 continue
         print("setting mobility absolute number constraint for {} between {} and {}".format(techno.name, bound[0], bound[1]))
-        var = model.techno_vars[techno.name]
+        var = model.techno_objects[techno.name].var
         setattr(model, f"constraint_mobility_absolute_{techno.name}_lower", pyo.Constraint(expr=var >= bound[0]))
         setattr(model, f"constraint_mobility_absolute_{techno.name}_upper", pyo.Constraint(expr=var <= bound[1]))
         
@@ -94,7 +92,7 @@ def set_constraint_mobility_between_islands(model):
     PRE: takes a pyomo model containing a list of techno objects stored in a list accessible through model.techno_objects
     POST: set the number of boats to 1
     """
-    var = model.techno_vars["BOAT_H2"]
+    var = model.techno_objects["BOAT_H2"].var
     setattr(model, f"constraint_mobility_between_islands_Boat", pyo.Constraint(expr=var >= 1))
 
 def carrier_balance(model, carrier):
@@ -104,13 +102,13 @@ def carrier_balance(model, carrier):
     """
     demand  = model.demand[carrier]
     supply  = 0
-    for techno in model.techno_objects:
+    for techno in model.techno_objects.values():
         tech_out = techno.data_tech.loc[carrier]["out"]
         tech_in  = techno.data_tech.loc[carrier]["in"]
         if tech_out != 0:
-            supply += tech_out*model.techno_vars[techno.name] 
+            supply += tech_out*model.techno_objects[techno.name].var 
         if tech_in != 0:
-            demand += tech_in*model.techno_vars[techno.name]
+            demand += tech_in*model.techno_objects[techno.name].var
 
     if model.debug : print("{} balance : supply = {} | demand = {} \n".format(carrier, supply, demand))
     return demand == supply
@@ -123,15 +121,15 @@ def maxCH4production(model):
     for type_of_waste in available_inputs.keys():
         supply += available_inputs[type_of_waste] * methanogene_capacity[type_of_waste]*MWh_CH4_factor
     
-    for techno in model.techno_objects:
+    for techno in model.techno_objects.values():
         if techno.name in ["WASTE_to_CH4_10"]: 
             tech_out   = techno.data_tech.loc["CH4"]["out"]
-            CH4_output = tech_out*model.techno_vars[techno.name] 
+            CH4_output = tech_out*model.techno_objects[techno.name].var
     return supply >= CH4_output
 
     # for techno in model.techno_objects:
     #     if techno.name in ["WASTE_to_CH4_10"]: 
-    #         demand += techno.data_tech.loc["WASTE"]["in"]*model.techno_vars[techno.name] * 1e3 / 11 # 1e3 [kwh/Mwh] & 11 [kWh/Nm^3_CH4]
+    #         demand += techno.data_tech.loc["WASTE"]["in"]*model.techno_objects[techno.name].var * 1e3 / 11 # 1e3 [kwh/Mwh] & 11 [kWh/Nm^3_CH4]
     # print("SUPPLY:",supply, "\n", "DEMAND:", demand)
     # return demand <= supply
 

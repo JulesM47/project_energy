@@ -6,7 +6,8 @@ def PV(techno):
               "VOM": 0,         #M€/MWh
               "lifetime": 25,
               "capacity": 1,    #MW_e
-              "capacity_unit": "MW_e"}    
+              "capacity_unit": "MW_e",
+              "display_name": "PV"}    
 
 
     PV = techno(params, "PV")

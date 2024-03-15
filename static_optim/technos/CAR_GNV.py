@@ -10,7 +10,8 @@ def CAR_GNV(techno):
               "lifetime": 15,       # [years] 
               "capacity": 1.752,    # [Mpassenger km] (using 40 km/h as average speed because "A road network exists on each of the islands, and a speed limit of 50 km/h (31 mph) applies" and 8760h in a year)
               "capacity_unit": "Mpassenger . km",
-              "land_use": 8}        # [m^2]
+              "land_use": 8,
+              "display_name": "GNV car"}        # [m^2]
     
     CAR_GNV = []
     islands = ["A", "B", "C"]
@@ -25,5 +26,6 @@ def CAR_GNV(techno):
 
 def set_car(car, island, distance_year, MPL):
     car.data_tech.loc["MPL_"+island, "out"] = MPL
-    car.data_tech.loc["CH4", "in"] = distance_year * 7.6e-4 # [MWh/year] 16kWh/100km 
+    car.data_tech.loc["CH4", "in"] = distance_year * 7.6e-4 # [MWh/year]
     car.diff_islands = True
+    car.islands = island

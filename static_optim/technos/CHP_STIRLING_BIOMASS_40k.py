@@ -13,7 +13,8 @@ def CHP_STIRLING_BIOMASS_40k(techno):
               "capacity_e": 0.04,       # [MW_e]
               "capacity_h": 0.12,       # [MW_h]   
               "capacity_unit": ["MW_e", "MW_th"],
-              "land_use": 1.04}      # [(m^2)]       (only the engine)
+              "land_use": 1.04,
+              "display_name": "Biomass CHP"}      # [(m^2)]       (only the engine)
     
     CHP_STIRLING_BIOMASS_40k            = techno(params, "CHP_STIRLING_BIOMASS_40k")
     CHP_STIRLING_BIOMASS_40k.capacity_e = params["capacity_e"]

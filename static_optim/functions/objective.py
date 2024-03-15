@@ -9,6 +9,6 @@ def define_objective(model):
         PRE : takes a pyomo model containing a list of techno objects stored in a list accessible through model.techno_objects
         POST: create a pyomo objective function, minimizing the annualized cost of the system
         """
-        return sum(techno.annualized_cost * model.techno_vars[techno.name] for techno in model.techno_objects)
+        return sum(model.techno_objects[name].annualized_cost * model.techno_objects[name].var for name in model.techno_objects)
     
     model.objective = pyo.Objective(rule=obj_function, sense=pyo.minimize)

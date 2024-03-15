@@ -6,7 +6,8 @@ def BOAT_H2(techno):
               "VOM": 0,         # M€/MWh         
               "lifetime": 20,   # years
               "capacity": 6.72, # Mpassenger * km        # Passenger mobility between the islands (covered entirely by one boat)
-              "capacity_unit": "Mpassenger . km"}    
+              "capacity_unit": "Mpassenger . km",
+              "display_name": "H2 boat"}    
 
     BOAT_H2 = techno(params, "BOAT_H2")
 

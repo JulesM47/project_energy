@@ -11,7 +11,8 @@ def BIKE_ELEC(techno):
               "lifetime": 7.5,                       # [years]                                                     source : https://discerningcyclist.com/how-long-do-electric-bikes-last/
               "capacity": 0.219,                    # [Mpassenger km]  passenger * km/h * h = 1 * 25 * 8760       source : https://www.welovecycling.com/wide/2022/01/20/what-you-need-to-know-before-riding-an-e-bike-in-europe/
               "capacity_unit": "Mpassenger . km",
-              "land_use": 1.2}                      # [m²]                                                        source : https://www.dimensions.com/collection/bicycles-bikes
+              "land_use": 1.2,
+              "display_name": "E-bike"}                      # [m²]                                                        source : https://www.dimensions.com/collection/bicycles-bikes
 
     BIKE_ELEC = []
     islands = ["A", "B", "C"]
@@ -27,3 +28,4 @@ def set_bike(island, bike, distance_year, MPL):
     bike.data_tech.loc["MPL_"+island, "out"] = MPL
     bike.data_tech.loc["ELEC", "in"] = distance_year * 0.67e-3 / 100 # [MWh/year] 0.67kWh/100km
     bike.diff_islands = True
+    bike.islands = island

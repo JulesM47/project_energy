@@ -13,7 +13,8 @@ def THERMAL_SOLAR_PANEL(techno):
               "lifetime": 25, # to verify
               "capacity": 1,   #MW_th
               "capacity_unit": "MW_th",
-              "land use": 4   #m²
+              "land use": 4,   #m²
+              "display_name": "Thermal solar"
     }
 
 

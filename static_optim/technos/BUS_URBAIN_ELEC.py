@@ -9,7 +9,8 @@ def BUS_URBAIN_ELEC(techno) :
               "lifetime": 15,       # energyscope.xlsx
               "capacity": 28.032,   # Mpassenger * km/h * h = Mpassenger * mean speed * hour in 1 year = 80 * 40 * 8760
               "capacity_unit": "Mpassenger . km",
-              "land_use" : 31}      # m²
+              "land_use" : 31,
+              "display_name": "E-bus"}      # m²
 
     BUS_URBAIN_ELEC = techno(params, "BUS_URBAIN_ELEC")
 

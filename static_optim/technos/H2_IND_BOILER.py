@@ -7,7 +7,8 @@ def H2_IND_BOILER(techno):
               "VOM": 0,         #MWth€/MWh
               "lifetime": 25,
               "capacity": 1,    #MWth
-              "capacity_unit": "MW_th"}    
+              "capacity_unit": "MW_th",
+              "display_name": "H2 boiler"}    
 
     H2_HHV = 0.0394             #MWh/kg - https://www.engineeringtoolbox.com/fuels-higher-calorific-values-d_169.html
     H2_to_HHT = 0.85            #[1] - efficiency of the boiler

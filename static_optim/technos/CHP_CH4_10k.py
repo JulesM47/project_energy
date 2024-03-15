@@ -11,7 +11,8 @@ def CHP_CH4_10k(techno):
               "capacity_e": 0.01,       # [MW_e]
               "capacity_h": 0.026,      # [MW_h]    
               "capacity_unit": ["MW_e", "MW_th"], 
-              "land_use": 0.9}          # [(m^2)]  
+              "land_use": 0.9,
+              "display_name": "CHP"}          # [(m^2)]  
     
     CHP_CH4_10k = techno(params, "CHP_CH4_10k")
     CHP_CH4_10k.capacity_e = params["capacity_e"]

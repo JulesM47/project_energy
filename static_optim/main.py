@@ -32,6 +32,12 @@ from technos.classes import techno
 
 #pd.set_option('future.no_silent_downcasting', True)
 
+# TODO:
+# list of techno objects ==> transform into a dictionary
+
+
+
+#============================= model definition =================================
 model = pyo.ConcreteModel("Arran Islands Static")
 
 """
@@ -56,16 +62,17 @@ model.demand                = {"ELEC": 2260,
 
 model.techno_files          = [PV, WT, CAR_BEV, CAR_GNV , HP_DEC_7k, BIKE_ELEC, HP_DEC_FLOOR_7k,CHP_STIRLING_BIOMASS_40k, CHP_CH4_10k, WASTE_to_CH4_10 ,BOAT_H2, ELEC_to_H2, H2_IND_BOILER, LIGHT_EV_TRUCK, LIGHT_GNV_TRUCK, MOTO_ELEC, MINIBUS_ELEC, BUS_URBAIN_ELEC, BUS_URBAIN_GNV]
 
-model.techno_objects        = []
+model.techno_objects        = {}
 for file in model.techno_files:
     obj = file(techno)
-    model.techno_objects += [obj] if type(obj) != list else obj
-    
-model.techno_vars           = {}
+    obj = [obj] if type(obj) != list else obj
+    for i in range(len(obj)):
+        model.techno_objects[obj[i].name] = obj[i]
+
 model.debug                 = False  #print results in the files
-model.savefig               = False  #save the results in a file
+model.savefig               = True  #save the results in a file
 
-
+#============================= constraints =================================
 cases = {"DEFAULT": 0, 
          "SCENARIO_1": 1}
 model.mobility_mix = None; model.mobility_absolute = None
@@ -73,16 +80,18 @@ CASE = cases["SCENARIO_1"]
 # default case:
 if CASE == cases["DEFAULT"]:
     model.mobility_absolute    = {"MINIBUS_ELEC"   : [0,30],
-                               "BIKE_ELEC"  : [0, 0]} # 30% of bike UK      source : https://discerningcyclist.com/bicycle-usage-statistics-by-country/
+                               "BIKE_ELEC"  : [0, 0],
+                               "BUS_URBAIN_GNV": [0,0],
+                               "BUS_URBAIN_ELEC": [0,0]} # 30% of bike UK      source : https://discerningcyclist.com/bicycle-usage-statistics-by-country/
 elif CASE == cases["SCENARIO_1"]:
     model.mobility_mix  = { "CAR_BEV":      [0, 100],
                             "CAR_GNV":      [0, 100],
                             "BIKE_ELEC":    [0, 30],
                             "MINIBUS_ELEC": [0, 80]}
-print(model.techno_objects[2])
 
 model.hp_mix = {"HP_DEC_FLOOR_7k": [0, 20], "HP_DEC_7k": [0, 80]}
 
+#============================= running model =================================
 define_variables(model)
 define_constraints(model)
 define_objective(model)

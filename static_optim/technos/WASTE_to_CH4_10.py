@@ -9,7 +9,8 @@ def WASTE_to_CH4_10(techno):
             "capacity": [0.11],      # SEE BELOW
             "capacity_CH4": 0.11,  # [MWCH4]       
             "capacity_unit": ["MWh_CH4/h"],
-            "land_use": 500}         # [(m^2)]     
+            "land_use": 500,
+            "display_name": "Biomethanisation"}         # [(m^2)]     
 
  
     

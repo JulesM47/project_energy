@@ -7,7 +7,8 @@ def MOTO_ELEC(techno):
               "lifetime": 10,            # years            source : https://www.motorbikespace.com/what-is-the-lifespan-of-an-electric-motorcycle/
               "capacity": 0.7008,            # Mpassenger * km            passenger * km/h * h = 2 * 40 * 8760
               "capacity_unit": "Mpassenger . km",
-              "land_use": 2}            # m²
+              "land_use": 2,
+              "display_name": "E-moto"}            # m²
     MOTO_ELEC = techno(params, "MOTO_ELEC")
 
     load_factor = 0.2 # au pif

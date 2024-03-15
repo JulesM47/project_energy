@@ -9,7 +9,8 @@ def BUS_URBAIN_GNV(techno) :
               "lifetime": 15,       # energyscope.xlsx
               "capacity": 38.544,   # Mpassenger * km/h * h = Mpassenger * mean speed * hour in 1 year = 110 * 40 * 8760
               "capacity_unit": "Mpassenger . km",
-              "land_use" : 38}      # m²
+              "land_use" : 38,
+              "display_name": "GNV bus"}      # m²
 
     BUS_URBAIN_GNV = techno(params, "BUS_URBAIN_GNV")
 

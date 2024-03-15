@@ -9,6 +9,7 @@ def define_variables(model):
     PRE: model is a pyomo model containing a list of techno_objects accessible through model.techno_object
     POST: create a pyomo variable for each techno 
     """
-    for techno in model.techno_objects:
+    for name in model.techno_objects:
+        techno = model.techno_objects[name]
         setattr(model, f"var_{techno.name}", pyo.Var(within=pyo.NonNegativeReals))
-        model.techno_vars[techno.name] = getattr(model, f"var_{techno.name}")
+        model.techno_objects[techno.name].var = getattr(model, f"var_{techno.name}")
