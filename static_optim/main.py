@@ -47,7 +47,7 @@ model.carriers              = ["ELEC", "LTH", "HTH", "MPL", "MPS", "MGL", "MGS"]
 model.demand                = {"ELEC": 2260,
                                 "LTH": 7815.4, 
                                 "HTH": 55, 
-                                "MPL_A": 5.85342, "MPL_B": 0.06643, "MPL_C": 0.058254,
+                                "MPL_A": 5.66, "MPL_B": 0.06643, "MPL_C": 0.058254,
                                 "MPS": 6.72, 
                                 "MGL_A": 0.159, "MGL_B": 0.010512, "MGL_C": 0.007008,
                                 "MGS": 0.192, 

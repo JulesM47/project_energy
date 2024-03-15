@@ -14,7 +14,7 @@ def BOAT_H2(techno):
     # 104km per day -> 37 960km per year    # Demand
     BOAT_H2.data_tech.loc["H2", "in"] = 0.45913 * 37960 # [kg_H2/year]
     BOAT_H2.data_tech.loc["MPS", "out"] = BOAT_H2.capacity
-    BOAT_H2.data_tech.loc["MGS", "out"] = 0.188 #hardcoder, à modif
+    BOAT_H2.data_tech.loc["MGS", "out"] = 0.192 #hardcoder, à modif
 
     return BOAT_H2
 
