@@ -10,6 +10,7 @@ from functions.objective import define_objective
 #============================= files import =================================
 from technos.PV import PV
 from technos.WT import WT
+from technos.THERMAL_SOLAR_PANEL import THERMAL_SOLAR_PANEL
 from technos.CAR_BEV import CAR_BEV
 from technos.CAR_GNV import CAR_GNV
 from technos.HP_DEC_7k import HP_DEC_7k
@@ -60,7 +61,7 @@ model.demand                = {"ELEC": 2260,
                                 "H2": 0,
                                 "CH4":0}
 
-model.techno_files          = [PV, WT, CAR_BEV, CAR_GNV , HP_DEC_7k, BIKE_ELEC, HP_DEC_FLOOR_7k,CHP_STIRLING_BIOMASS_40k, CHP_CH4_10k, WASTE_to_CH4_10 ,BOAT_H2, ELEC_to_H2, H2_IND_BOILER, LIGHT_EV_TRUCK, LIGHT_GNV_TRUCK, MOTO_ELEC, MINIBUS_ELEC, BUS_URBAIN_ELEC, BUS_URBAIN_GNV]
+model.techno_files          = [PV, WT, THERMAL_SOLAR_PANEL, CAR_BEV, CAR_GNV , HP_DEC_7k, BIKE_ELEC, HP_DEC_FLOOR_7k,CHP_STIRLING_BIOMASS_40k, CHP_CH4_10k, WASTE_to_CH4_10 ,BOAT_H2, ELEC_to_H2, H2_IND_BOILER, LIGHT_EV_TRUCK, LIGHT_GNV_TRUCK, MOTO_ELEC, MINIBUS_ELEC, BUS_URBAIN_ELEC, BUS_URBAIN_GNV]
 
 model.techno_objects        = {}
 for file in model.techno_files:
