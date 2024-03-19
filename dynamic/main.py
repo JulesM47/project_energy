@@ -1,15 +1,14 @@
 import pyomo.environ as pyo
 import pandas as pd
+import numpy as np
 from tabulate import tabulate
 # from analysis import print_results,analysis
-# from functions.parameters import define_parameters
-# from functions.variables import define_variables
-# from functions.constraints import define_constraints
-# from functions.objective import define_objective
+from functions.constraints import define_constraints
+from functions.objective import define_objective
 
 #============================= files import =================================
 from technos.PV import PV
-from techno import techno
+from classe import techno
 
 #============================= files import =================================
 
@@ -35,40 +34,31 @@ model.demand                = {"ELEC": 3026.709,
                                 "MGS": 0.188, 
                                 "H2": 0,
                                 "CH4": 0}
+random = np.full(model.T, 1/model.T)
+for carrier in model.demand:
+    model.demand[carrier] = model.demand[carrier] * random
+    
 model.techno_files          = [PV]
+model.techno_objects        = {}
 
-model.techno_objects        = []
 for file in model.techno_files:
     obj = file(techno, model)
-    model.techno_objects += [obj] if type(obj) != list else obj
-    
-model.techno_vars           = {}
+    obj = [obj] if type(obj) != list else obj
+    for i in range(len(obj)):
+        model.techno_objects[obj[i].name] = obj[i]
+        print(obj[i])
+
 model.debug                 = False  #print results in the files
 model.savefig               = False  #save the results in a file
 
 
-# cases = {"DEFAULT": 0, 
-#          "SCENARIO_1": 1}
-# model.mobility_mix = None; model.mobility_absolute = None
-# CASE = cases["SCENARIO_1"]
-# # default case:
-# if CASE == cases["DEFAULT"]:
-#     model.mobility_absolute    = {"MINIBUS_ELEC"   : [0,30],
-#                                "BIKE_ELEC"  : [0, 0]} # 30% of bike UK      source : https://discerningcyclist.com/bicycle-usage-statistics-by-country/
-# elif CASE == cases["SCENARIO_1"]:
-#     model.mobility_mix  = {"CAR_BEV"  : [0, 100],
-#                         "BIKE_ELEC"  : [0, 30],
-#                         "MINIBUS_ELEC" : [0, 80]}
-# print(model.techno_objects[2])
-
-# define_variables(model)
-# define_constraints(model)
-# define_objective(model)
+define_constraints(model)
+define_objective(model)
 
 
-# solver = pyo.SolverFactory('gurobi')
-# solver.solve(model)
-# print("\n =================== Model Print ===================\n")
-
+solver = pyo.SolverFactory('gurobi')
+solver.solve(model)
+print("\n =================== Model Print ===================\n")
+model.pprint()
 # print_results(model)
 # analysis(model)
