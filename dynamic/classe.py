@@ -1,22 +1,33 @@
 import pandas as pd
 import pyomo.environ as pyo
 import ast
+import numpy as np
 
 class techno():
     """
     A class storing all data related to a technology. It could represent a PV, a WT, an HP but also a car, a battery etc...
     """
     def __init__(self, df, name, model) -> None: 
+        # TO REMOVE
+        self.load_factor = np.random.rand(model.T)
+
+        ### Setting the parameters
         self.model = model
         self.set_params(df)
+        self.diff_islands       = False
+
+        ### Creating the variables
         setattr(model, f"var_{name}", pyo.Var(within=pyo.NonNegativeReals))
         self.var = getattr(model, f"var_{name}")
-        setattr(model, f"var_{name}_utilization", pyo.Var(range(model.T), domain=pyo.NonNegativeReals))
+        domain_u = pyo.NonNegativeReals if not self.storage else pyo.Real
+        setattr(model, f"var_{name}_utilization", pyo.Var(range(model.T), domain=domain_u))
         self.utilization = getattr(model, f"var_{name}_utilization")
 
+
         self.set_balance()
+        print(self.balance)
         self.annualized_cost    = self.get_annualized_cost()
-        self.diff_islands       = False
+        self.set_utilization_constraints()
 
         
     def set_params(self, df):
@@ -35,18 +46,47 @@ class techno():
         self.FOM        = df["FOM"].values[0]
         self.VOM        = df["VOM"].values[0]
         self.lifetime   = df["lifetime"].values[0]
-        self.capacity   = ast.literal_eval(df["capacity"].values[0])
+        self.capacity   = ast.literal_eval(df["capacity_out"].values[0])
         self.display_name       = df["display_name"].values[0]
-
+        self.renewable          = df["renewable"].values[0]
+        self.storage            = df["storage"].values[0]
+        self.CAD_in             = df["CAD_in"].values[0]
+        self.CAD_out            = df["CAD_out"].values[0]
+        self.factor_out_in      = df["factor_out_in"].values[0]
+    
     def set_balance(self):
-        """Create a dictionnary of the demand/production at each time t of T for each CAD of the techno based on its capacity and utilization"""
+        """
+        Create the balance dictionnary with the keys being the CADs and the values being the balance of the techno
+        """
         self.balance = {}
-        for carrier in self.capacity.keys():
-            self.balance[carrier] = [self.capacity[carrier]*self.utilization[t] for t in range(self.model.T)]
 
-    def set_constraints(self):
+        ### CAD_out
+        self.balance[self.CAD_out] = [self.capacity[self.CAD_out] * self.utilization[t] for t in range(self.model.T)]
+
+        ### CAD_in
+        if not self.renewable:
+            factor = -1 / self.factor_out_in
+            self.balance[self.CAD_in] = [factor * self.capacity[self.CAD_out] * self.utilization[t] for t in range(self.model.T)]
+
+
+    def set_utilization_constraints(self):
+        factor = self.load_factor if self.renewable else np.ones(self.model.T)
+        setattr(self.model, f"constraint_{self.name}_{self.CAD_out}", pyo.ConstraintList())
+        constraint = getattr(self.model, f"constraint_{self.name}_{self.CAD_out}")
         for t in range(self.model.T):
-            setattr(self.model, f"constraint_elec_{t}", pyo.Constraint(rule=self.carrier_balance("ELEC", t)<=self.capacity["ELEC"]))
+            constraint.add(self.utilization[t] <= self.var * factor[t])
+
+    def get_annualized_cost(self):
+        """
+        return the annualized cost of the techno computed from the Stockholm Environmental Institue definition : (https://leap.sei.org/help/Expressions/AnnualizedCost.htm)
+        """
+        rate    = self.model.global_params["rate"]
+        CRF     = rate/(1-(1+rate)**(-self.lifetime))
+        if self.VOM == 0:
+            return self.var * (self.CAPEX*CRF + self.FOM) 
+
+        else:
+            return self.var * (self.CAPEX*CRF + self.FOM) + self.VOM*sum(self.balance[self.CAD_out])
 
     def __str__(self) -> str:
         out  = "Techno: "       + self.name             + "\n"
@@ -58,14 +98,3 @@ class techno():
         out += "annualized_cost: " + str(self.annualized_cost) + "\n"
         return out
     
-    def get_annualized_cost(self):
-        """
-        return the annualized cost of the techno computed from the Stockholm Environmental Institue definition : (https://leap.sei.org/help/Expressions/AnnualizedCost.htm)
-        """
-        rate    = self.model.global_params["rate"]
-        CRF     = rate/(1-(1+rate)**(-self.lifetime))
-        if self.VOM == 0:
-            return  self.CAPEX*CRF + self.FOM
-        else:
-            annual_output = sum(self.balance[carrier] for carrier in self.capacity.keys())
-            return  self.CAPEX*CRF + self.FOM  + self.VOM*annual_output

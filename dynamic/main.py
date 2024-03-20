@@ -8,6 +8,7 @@ from functions.objective import define_objective
 
 #============================= files import =================================
 from technos.PV import PV
+from technos.HP import HP
 from classe import techno
 
 #============================= files import =================================
@@ -34,11 +35,11 @@ model.demand                = {"ELEC": 3026.709,
                                 "MGS": 0.188, 
                                 "H2": 0,
                                 "CH4": 0}
-random = np.full(model.T, 1/model.T)
+random = np.random.rand(model.T)
 for carrier in model.demand:
     model.demand[carrier] = model.demand[carrier] * random
     
-model.techno_files          = [PV]
+model.techno_files          = [PV, HP]
 model.techno_objects        = {}
 
 for file in model.techno_files:
