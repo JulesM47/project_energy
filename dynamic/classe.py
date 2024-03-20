@@ -19,13 +19,22 @@ class techno():
         ### Creating the variables
         setattr(model, f"var_{name}", pyo.Var(within=pyo.NonNegativeReals))
         self.var = getattr(model, f"var_{name}")
-        domain_u = pyo.NonNegativeReals if not self.storage else pyo.Reals
-        setattr(model, f"var_{name}_utilization", pyo.Var(range(model.T), domain=domain_u))
-        self.utilization = getattr(model, f"var_{name}_utilization")
+
 
         if self.storage:
             setattr(model, f"var_{name}_SOC", pyo.Var(range(model.T), domain=pyo.NonNegativeReals))
             self.SOC = getattr(model, f"var_{name}_SOC")
+
+            setattr(model, f"var_{name}_utilization_out", pyo.Var(range(model.T), domain=pyo.NonNegativeReals))
+            self.utilization_out = getattr(model, f"var_{name}_utilization_out")
+
+            setattr(model, f"var_{name}_utilization_in", pyo.Var(range(model.T), domain=pyo.NonNegativeReals))
+            self.utilization_in = getattr(model, f"var_{name}_utilization_in")
+
+
+        else:
+            setattr(model, f"var_{name}_utilization", pyo.Var(range(model.T), domain=pyo.NonNegativeReals))
+            self.utilization = getattr(model, f"var_{name}_utilization")
 
 
         self.set_balance()
@@ -64,22 +73,34 @@ class techno():
         """
         self.balance = {}
 
-        ### CAD_out
-        self.balance[self.CAD_out] = [self.capacity[self.CAD_out] * self.utilization[t] for t in range(self.model.T)]
+        if self.storage:
+            self.balance[self.CAD_out] = [self.capacity[self.CAD_out] * (self.utilization_out[t] - self.utilization_in[t]) for t in range(self.model.T)]
 
-        ### CAD_in
-        if not self.renewable and not self.storage:
-            factor = -1 / self.factor_out_in
-            self.balance[self.CAD_in] = [factor * self.capacity[self.CAD_out] * self.utilization[t] for t in range(self.model.T)]
+        else:
+            ### CAD_out
+            self.balance[self.CAD_out] = [self.capacity[self.CAD_out] * self.utilization[t] for t in range(self.model.T)]
+
+            ### CAD_in
+            if not self.renewable and not self.storage:
+                factor = -1 / self.factor_out_in
+                self.balance[self.CAD_in] = [factor * self.capacity[self.CAD_out] * self.utilization[t] for t in range(self.model.T)]
 
 
     def set_utilization_constraints(self):
         factor = self.load_factor if self.renewable else np.ones(self.model.T)
+
         setattr(self.model, f"constraint_{self.name}_{self.CAD_out}", pyo.ConstraintList())
         constraint = getattr(self.model, f"constraint_{self.name}_{self.CAD_out}")
-        for t in range(self.model.T):
-            constraint.add(self.utilization[t] <= self.var * factor[t])
-            if self.storage: constraint.add(self.utilization[t] >= - self.var * factor[t])
+
+        if self.storage:
+            for t in range(self.model.T):
+                constraint.add(self.utilization_out[t] <= self.var * factor[t])
+                constraint.add(self.utilization_in[t] <= self.var * factor[t])
+    
+        else:
+            for t in range(self.model.T):
+                constraint.add(self.utilization[t] <= self.var * factor[t])
+
 
     def set_SOC_constraints(self):
         setattr(self.model, f"constraint_{self.name}_SOC", pyo.ConstraintList())
@@ -87,7 +108,7 @@ class techno():
         constraint.add(self.SOC[0] == self.SOC[self.model.T-1])
 
         for t in range(self.model.T-1):
-            constraint.add(self.SOC[t+1]*self.capacity["STORAGE"] == self.SOC[t]*self.capacity["STORAGE"] - self.balance[self.CAD_out][t])
+            constraint.add(self.SOC[t+1]*self.capacity["STORAGE"] == self.SOC[t]*self.capacity["STORAGE"] - self.utilization_out[t] + self.utilization_in[t])
             constraint.add(self.SOC[t+1] <= 1)
 
 
