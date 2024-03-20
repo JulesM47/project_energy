@@ -19,15 +19,19 @@ class techno():
         ### Creating the variables
         setattr(model, f"var_{name}", pyo.Var(within=pyo.NonNegativeReals))
         self.var = getattr(model, f"var_{name}")
-        domain_u = pyo.NonNegativeReals if not self.storage else pyo.Real
+        domain_u = pyo.NonNegativeReals if not self.storage else pyo.Reals
         setattr(model, f"var_{name}_utilization", pyo.Var(range(model.T), domain=domain_u))
         self.utilization = getattr(model, f"var_{name}_utilization")
 
+        if self.storage:
+            setattr(model, f"var_{name}_SOC", pyo.Var(range(model.T), domain=pyo.NonNegativeReals))
+            self.SOC = getattr(model, f"var_{name}_SOC")
+
 
         self.set_balance()
-        print(self.balance)
         self.annualized_cost    = self.get_annualized_cost()
         self.set_utilization_constraints()
+        if self.storage: self.set_SOC_constraints()
 
         
     def set_params(self, df):
@@ -64,7 +68,7 @@ class techno():
         self.balance[self.CAD_out] = [self.capacity[self.CAD_out] * self.utilization[t] for t in range(self.model.T)]
 
         ### CAD_in
-        if not self.renewable:
+        if not self.renewable and not self.storage:
             factor = -1 / self.factor_out_in
             self.balance[self.CAD_in] = [factor * self.capacity[self.CAD_out] * self.utilization[t] for t in range(self.model.T)]
 
@@ -75,6 +79,17 @@ class techno():
         constraint = getattr(self.model, f"constraint_{self.name}_{self.CAD_out}")
         for t in range(self.model.T):
             constraint.add(self.utilization[t] <= self.var * factor[t])
+            if self.storage: constraint.add(self.utilization[t] >= - self.var * factor[t])
+
+    def set_SOC_constraints(self):
+        setattr(self.model, f"constraint_{self.name}_SOC", pyo.ConstraintList())
+        constraint = getattr(self.model, f"constraint_{self.name}_SOC")
+        constraint.add(self.SOC[0] == self.SOC[self.model.T-1])
+
+        for t in range(self.model.T-1):
+            constraint.add(self.SOC[t+1]*self.capacity["STORAGE"] == self.SOC[t]*self.capacity["STORAGE"] - self.balance[self.CAD_out][t])
+            constraint.add(self.SOC[t+1] <= 1)
+
 
     def get_annualized_cost(self):
         """

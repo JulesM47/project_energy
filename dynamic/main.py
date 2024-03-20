@@ -9,6 +9,7 @@ from functions.objective import define_objective
 #============================= files import =================================
 from technos.PV import PV
 from technos.HP import HP
+from technos.E_BATT import E_BATT
 from classe import techno
 
 #============================= files import =================================
@@ -17,7 +18,7 @@ from classe import techno
 model = pyo.ConcreteModel("Arran Islands Static")
 techno_data         = pd.read_excel("dynamic/parameters.xlsx")
 model.global_params = {"rate": 0.07}
-model.T             = 10                          #number of time steps
+model.T             = 10                        #number of time steps
 model.df            = techno_data
 
 # Subscript:
@@ -39,7 +40,7 @@ random = np.random.rand(model.T)
 for carrier in model.demand:
     model.demand[carrier] = model.demand[carrier] * random
     
-model.techno_files          = [PV, HP]
+model.techno_files          = [PV, HP, E_BATT]
 model.techno_objects        = {}
 
 for file in model.techno_files:
