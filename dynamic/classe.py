@@ -9,7 +9,31 @@ class techno():
     """
     def __init__(self, df, name, model) -> None: 
         # TO REMOVE
-        self.load_factor = np.random.rand(model.T)
+        #self.load_factor = np.random.rand(model.T)
+        self.load_factor = [0.00E+00,
+0.00E+00,
+0.00E+00,
+0.00E+00,
+9.80E-04,
+2.47E-02,
+9.51E-02,
+1.50E-01,
+2.29E-01,
+2.98E-01,
+3.52E-01,
+4.15E-01,
+4.58E-01,
+3.73E-01,
+2.60E-01,
+2.19E-01,
+1.99E-01,
+8.80E-02,
+7.03E-02,
+3.90E-02,
+9.92E-03,
+1.39E-06,
+0.00E+00,
+0.00E+00]
 
         ### Setting the parameters
         self.model = model
@@ -109,7 +133,7 @@ class techno():
 
         for t in range(self.model.T-1):
             constraint.add(self.SOC[t+1]*self.capacity["STORAGE"] == self.SOC[t]*self.capacity["STORAGE"] - self.utilization_out[t] + self.utilization_in[t])
-            constraint.add(self.SOC[t+1] <= 1)
+            constraint.add(self.SOC[t] <= self.var)
 
 
     def get_annualized_cost(self):

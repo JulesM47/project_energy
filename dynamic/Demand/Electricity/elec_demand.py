@@ -18,7 +18,7 @@ tot_elec_aran = 2259.96 #MWh
 # plt.show()
 
 df_hourly['ARAN Demand'] = df_hourly['IE Demand']*tot_elec_aran/tot_elec_ireland #MW
-
+df_hourly['ARAN Demand'].to_csv('dynamic\Demand\Electricity\ARAN_demand.csv', index=False)
 n_hours = 168
 
 plt.figure(figsize=(5, 4))
