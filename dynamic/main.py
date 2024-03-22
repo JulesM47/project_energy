@@ -18,7 +18,7 @@ from classe import renewable, storage
 model = pyo.ConcreteModel("Arran Islands Static")
 techno_data         = pd.read_excel("dynamic/parameters.xlsx")
 model.global_params = {"rate": 0.07}
-model.T             = 8760                       #number of time steps
+model.T             = 100                       #number of time steps
 model.df            = techno_data
 
 # Subscript:

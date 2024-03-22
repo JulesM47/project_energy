@@ -137,8 +137,15 @@ class storage(techno):
         self.set_utilization_constraints()
         self.set_SOC_constraints()
 
+
+
     def set_SOC_constraints(self):
-        setattr(self.model, f"constraint_{self.name}_SOC", pyo.ConstraintList())
+        
+        def SOC_constraint(model, t):
+            return (self.SOC[t+1]*self.capacity["STORAGE"] == self.SOC[t]*self.capacity["STORAGE"] - self.utilization_out[t] + self.utilization_in[t])
+
+
+        setattr(self.model, f"constraint_{self.name}_SOC", pyo.Constraint(range(self.model.T), rule=SOC_constraint))
         constraint = getattr(self.model, f"constraint_{self.name}_SOC")
         constraint.add(self.SOC[0] == self.SOC[self.model.T-1])
 
@@ -146,6 +153,7 @@ class storage(techno):
             constraint.add(self.SOC[t+1]*self.capacity["STORAGE"] == self.SOC[t]*self.capacity["STORAGE"] - self.utilization_out[t] + self.utilization_in[t])
             constraint.add(self.SOC[t] <= self.var)
 
+        
     def set_balance(self):
         """
         Create the balance dictionnary with the keys being the CADs and the values being the balance of the techno
