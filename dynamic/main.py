@@ -2,7 +2,7 @@ import pyomo.environ as pyo
 import pandas as pd
 import numpy as np
 from tabulate import tabulate
-# from analysis import print_results,analysis
+from analysis import plots
 from functions.constraints import define_constraints
 from functions.objective import define_objective
 
@@ -18,7 +18,7 @@ from classe import techno
 model = pyo.ConcreteModel("Arran Islands Static")
 techno_data         = pd.read_excel("dynamic/parameters.xlsx")
 model.global_params = {"rate": 0.07}
-model.T             = 10                        #number of time steps
+model.T             = 24                        #number of time steps
 model.df            = techno_data
 
 # Subscript:
@@ -37,10 +37,15 @@ model.demand                = {"ELEC": 3026.709,
                                 "H2": 0,
                                 "CH4": 0}
 random = np.random.rand(model.T)
+
 for carrier in model.demand:
     model.demand[carrier] = model.demand[carrier] * random
-    
-model.techno_files          = [PV, HP, E_BATT]
+model.demand["ELEC"] = [99,93, 88, 87, 87, 88, 109, 127, 140, 142, 142, 140, 140, 140, 137, 139, 146, 148, 148, 142, 134, 123, 108, 93]
+# print(pd.read_csv('dynamic\Demand\Electricity\ARAN_demand.csv').columns)
+# model.demand["ELEC"] = pd.read_csv('dynamic\Demand\Electricity\ARAN_demand.csv', )["ARAN Demand"]
+# print(model.demand)
+
+model.techno_files          = [PV, E_BATT]
 model.techno_objects        = {}
 
 for file in model.techno_files:
@@ -62,5 +67,6 @@ solver = pyo.SolverFactory('gurobi')
 solver.solve(model)
 print("\n =================== Model Print ===================\n")
 model.pprint()
+plots(model)
 # print_results(model)
 # analysis(model)

@@ -18,7 +18,7 @@ tot_elec_aran = 2259.96 #MWh
 # plt.show()
 
 df_hourly['ARAN Demand'] = df_hourly['IE Demand']*tot_elec_aran/tot_elec_ireland #MW
-
+df_hourly['ARAN Demand'].to_csv('dynamic\Demand\Electricity\ARAN_demand.csv', index=False)
 n_hours = 168
 
 plt.figure(figsize=(5, 4))
@@ -54,3 +54,28 @@ ax.spines['left'].set_visible(False)
 ax.spines['bottom'].set_visible(False)
 
 plt.show()
+
+df_sorted = df_hourly.sort_values(by='ARAN Demand', ascending=False)
+plt.figure(figsize=(5, 4))
+plt.plot(range(8760), df_sorted['ARAN Demand']*1000)
+plt.xlabel('Hours', fontweight='bold')
+plt.ylabel('kW', fontweight='bold')
+plt.title('Monotone of Elec demand', fontweight='bold')
+plt.ylim(0,None)
+ax = plt.gca()
+
+# Removing the top and right spines
+ax.spines['top'].set_visible(False)
+ax.spines['right'].set_visible(False)
+ax.spines['left'].set_visible(False)
+ax.spines['bottom'].set_visible(False)
+
+plt.show()
+
+##### MONOTONE OF ELEC DEMAND ######
+
+# COMME ça on peut comparer à monotone de wind POWER et pv power (somme des deux)
+
+
+# Séparer diagramme des technos en plusieurs plus petits diagrammes : 1 graphe ressources elec + heat, 1 graphe demand Mt.km, ... (1 graphe chaque demand)
+# EN noir et blanc on voit pas les couleurs ...
