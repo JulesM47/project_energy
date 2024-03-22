@@ -10,7 +10,7 @@ from functions.objective import define_objective
 from technos.PV import PV
 from technos.HP import HP
 from technos.E_BATT import E_BATT
-from classe import techno
+from classe import renewable, storage
 
 #============================= files import =================================
 
@@ -18,7 +18,7 @@ from classe import techno
 model = pyo.ConcreteModel("Arran Islands Static")
 techno_data         = pd.read_excel("dynamic/parameters.xlsx")
 model.global_params = {"rate": 0.07}
-model.T             = 24                        #number of time steps
+model.T             = 8760                       #number of time steps
 model.df            = techno_data
 
 # Subscript:
@@ -40,20 +40,23 @@ random = np.random.rand(model.T)
 
 for carrier in model.demand:
     model.demand[carrier] = model.demand[carrier] * random
-model.demand["ELEC"] = [99,93, 88, 87, 87, 88, 109, 127, 140, 142, 142, 140, 140, 140, 137, 139, 146, 148, 148, 142, 134, 123, 108, 93]
-# print(pd.read_csv('dynamic\Demand\Electricity\ARAN_demand.csv').columns)
-# model.demand["ELEC"] = pd.read_csv('dynamic\Demand\Electricity\ARAN_demand.csv', )["ARAN Demand"]
-# print(model.demand)
 
-model.techno_files          = [PV, E_BATT]
+print(pd.read_csv('dynamic\Demand\Electricity\ARAN_demand.csv').columns)
+model.demand["ELEC"] = pd.read_csv('dynamic\Demand\Electricity\ARAN_demand.csv', )["ARAN Demand"][:model.T]
+print(model.demand)
+
+model.techno_files          = {"renewable": [PV], "storage": [E_BATT]}
+classes                     = {"renewable": renewable, "storage": storage}
 model.techno_objects        = {}
 
-for file in model.techno_files:
-    obj = file(techno, model)
-    obj = [obj] if type(obj) != list else obj
-    for i in range(len(obj)):
-        model.techno_objects[obj[i].name] = obj[i]
-        print(obj[i])
+for key, files in model.techno_files.items():
+    cls = classes[key]
+    for file in files:
+        obj = file(cls, model)
+        obj = [obj] if type(obj) != list else obj
+        for i in range(len(obj)):
+            model.techno_objects[obj[i].name] = obj[i]
+            print(obj[i])
 
 model.debug                 = False  #print results in the files
 model.savefig               = False  #save the results in a file
