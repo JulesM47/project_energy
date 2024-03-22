@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 # Charger le fichier CSV
-df = pd.read_csv("population_aged_5_years_and_over_by_time_leaving_home_to_travel_to_work,_school_or_college_067110003.csv")
+df = pd.read_csv("population_aged_5_years_and_over_by_time_leaving_home_to_travel_to_work,_school_or_college.csv")
 
 # Supprimer les lignes avec des valeurs manquantes
 df = df.dropna()
@@ -40,7 +40,7 @@ departure_counts.pop("After 09:30", None)
 
 # Définir les paramètres de la distribution gaussienne pour les retours
 peak_hour = 17
-std_deviation = 0.8
+std_deviation = 1.1
 
 # Créer une distribution gaussienne centrée autour de l'heure de pointe
 return_hours = np.arange(0, 24)
@@ -78,7 +78,7 @@ plt.show()
 
 
 # Charger le fichier CSV
-df = pd.read_csv("population_aged_5_years_and_over_by_means_of_travel_to_work,_school_or_college_067110003.csv")
+df = pd.read_csv("population_aged_5_years_and_over_by_means_of_travel_to_work,_school_or_college.csv")
 
 # Supprimer les lignes avec des valeurs manquantes
 df = df.dropna()
@@ -87,7 +87,7 @@ df = df.dropna()
 df_filtered = df[(df["Means of Travel"] != "Not stated") & (df["Means of Travel"] != "Total") & (df["Means of Travel"] != "Work mainly at or from home")]
 
 # Sélectionner uniquement la dernière colonne "total"
-total_users = df_filtered["Population aged 5 years and over by means of travel to work, school or college (total) (Number)"]
+total_users = df_filtered["Usually resident by means of travel to work, school, college or childcare (total) (Number)"]
 
 # Sélectionner les moyens de transport correspondants
 means_of_travel = df_filtered["Means of Travel"]
@@ -103,7 +103,7 @@ plt.tight_layout()
 plt.show()
 
 # Calculer les proportions de chaque type de véhicule pour chaque heure de la journée
-total_users_by_hour = df_filtered.groupby("Means of Travel")["Population aged 5 years and over by means of travel to work, school or college (total) (Number)"].sum()
+total_users_by_hour = df_filtered.groupby("Means of Travel")["Usually resident by means of travel to work, school, college or childcare (total) (Number)"].sum()
 total_users_by_hour = total_users_by_hour / total_users_by_hour.sum()  # Calculer les proportions
 
 # Créer le graphe
