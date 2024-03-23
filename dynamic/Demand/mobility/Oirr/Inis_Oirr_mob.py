@@ -40,7 +40,7 @@ departure_counts.pop("After 09:30", None)
 
 # Définir les paramètres de la distribution gaussienne pour les retours
 peak_hour = 17
-std_deviation = 0.8
+std_deviation = 0.9
 
 # Créer une distribution gaussienne centrée autour de l'heure de pointe
 return_hours = np.arange(0, 24)
@@ -193,7 +193,7 @@ for means_of_travel, proportion in total_users_by_hour.items():
 
     mobility_val = 0
 
-    if means_of_travel in ["Bus, minibus or coach", "Car Driver", "Car passenger", "Van", "Other  (incl. lorry)", "Motorcycle or scooter"]:
+    if means_of_travel not in ["On Foot", "Bicycle"]:
         mobility_val = 40 * mean_time_travel * proportion
 
     # Initialiser une liste pour stocker les valeurs de distribution ajustées
