@@ -1,0 +1,24 @@
+import pandas as pd
+#from file classes in folder functions import the classes renewable, storage, general
+from functions.classe import renewable, storage, general
+def generate_technologies(model):
+    """
+    PRE : model is a pyomo model containing the following attributes:
+        - model.df : a pandas dataframe containing the parameters of the technologies
+        - model.techno_names : a list of the names of the technologies to be created
+    POST :
+        Return a dictionnary containing all the  the technologies contained in the model.techno_names list
+        The dictionnary is organised as follow:
+        - The keys are the type of technology (renewable, storage, general) as declared
+        - The values are a list of the technologies of the corresponding type
+        Each technology is created based on its type indicated in the dataframe
+    """
+    model.techno_objects        = {}
+    techno_to_create = model.techno_names
+    types = {"renewable": renewable, "storage": storage, "general": general}
+
+    for techno_name in techno_to_create:
+        techno_df = model.df[model.df["name"] == techno_name]
+        techno = types[techno_df["type"].values[0]](techno_df, techno_name, model)
+        print(techno)
+        model.techno_objects[techno.name] = techno

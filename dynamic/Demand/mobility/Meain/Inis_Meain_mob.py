@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 # Charger le fichier CSV
-df = pd.read_csv("population_aged_5_years_and_over_by_time_leaving_home_to_travel_to_work,_school_or_college.csv")
+df = pd.read_csv("Inis_Meain_population_aged_5_years_and_over_by_time_leaving_home_to_travel_to_work,_school_or_college.csv")
 
 # Supprimer les lignes avec des valeurs manquantes
 df = df.dropna()
@@ -15,32 +15,43 @@ departure_counts = {}
 for index, row in df.iterrows():
     time = row["Time Leaving Home"]
     value = int(row["VALUE"])
-    if "Before" in time:
-        if "06:30" in time:
-            time = "06:00 - 06:30"
-        departure_counts[time] = value
-    elif "Total" not in time:
+    # Si l'heure est avant 06:30
+    if "Before" in time and "06:30" in time:
+        time = "06:00"
+    elif "Total" not in time and "After" not in time:
+        # Si l'heure est de type 07:01 - 07:30, etc.
+        if "-" in time:
+            hour_start = int(time.split(":")[0])
+            minute_start = int(time.split("-")[0].split(":")[1])
+            if minute_start == 30:
+                hour_start += 1
+                minute_start = 0
+            time = f"{hour_start:02d}:00"  # Prendre seulement l'heure de début
+    if time in departure_counts:
+        departure_counts[time] += value
+    else:
         departure_counts[time] = value
 
 # Supprimer les données "Not Stated"
 departure_counts.pop("Not Stated", None)
+# Supprimer les données "Total"
+departure_counts.pop("Total", None)
 
-# Répartir uniformément les personnes "Après 9h30" entre 9h30 et 12h
+# Répartir uniformément les personnes "Après 9h30" entre 9h et 12h
 total_after_930 = departure_counts.get("After 09:30", 0)
 if total_after_930 > 0:
-    # Répartir uniformément entre 9h30 et 12h
-    departure_counts["09:30 - 10:00"] = total_after_930 // 5 + total_after_930 % 5
-    departure_counts["10:01 - 10:30"] = total_after_930 // 5
-    departure_counts["10:31 - 11:00"] = total_after_930 // 5
-    departure_counts["11:01 - 11:30"] = total_after_930 // 5
-    departure_counts["11:31 - 12:00"] = total_after_930 // 5
-
+    # Répartir uniformément entre 9h et 12h
+    departure_counts["09:00"] = departure_counts.get("09:00", 0) + total_after_930 // 4 + total_after_930 % 4
+    departure_counts["10:00"] = departure_counts.get("10:00", 0) + total_after_930 // 4
+    departure_counts["11:00"] = departure_counts.get("11:00", 0) + total_after_930 // 4
+    departure_counts["12:00"] = departure_counts.get("12:00", 0) + total_after_930 // 4
+    
 # Supprimer la clé "After 09:30"
 departure_counts.pop("After 09:30", None)
 
 # Définir les paramètres de la distribution gaussienne pour les retours
 peak_hour = 17
-std_deviation = 1.1
+std_deviation = 0.8
 
 # Créer une distribution gaussienne centrée autour de l'heure de pointe
 return_hours = np.arange(0, 24)
@@ -49,7 +60,7 @@ return_probabilities /= return_probabilities.sum()  # Normalisation
 
 # Calculer les retours probables en fonction de la distribution
 total_departures = sum(departure_counts.values())
-return_counts = {f"{hour:02d}:00 - {hour + 1:02d}:00": int(total_departures * prob) for hour, prob in zip(return_hours, return_probabilities)}
+return_counts = {f"{hour:02d}:00": int(total_departures * prob) for hour, prob in zip(return_hours, return_probabilities)}
 
 # Ajuster les retours pour correspondre à la somme des départs
 total_returns = sum(return_counts.values())
@@ -59,7 +70,7 @@ for key in return_counts:
 
 # Ajouter les valeurs de retour au dictionnaire
 for key, value in return_counts.items():
-    departure_counts[key] = value
+    departure_counts[key] = departure_counts.get(key, 0) + value
 
 # Trier les dictionnaires par clé
 departure_counts = dict(sorted(departure_counts.items()))
@@ -76,15 +87,17 @@ plt.grid(True)
 plt.tight_layout()
 plt.show()
 
-
 # Charger le fichier CSV
-df = pd.read_csv("population_aged_5_years_and_over_by_means_of_travel_to_work,_school_or_college.csv")
+df = pd.read_csv("Inis_Meain_population_aged_5_years_and_over_by_means_of_travel_to_work,_school_or_college.csv")
 
 # Supprimer les lignes avec des valeurs manquantes
 df = df.dropna()
 
 # Filtrer les lignes pour enlever les catégories "Not stated" et "Total"
 df_filtered = df[(df["Means of Travel"] != "Not stated") & (df["Means of Travel"] != "Total") & (df["Means of Travel"] != "Work mainly at or from home")]
+
+# Sélectionner uniquement les lignes avec un total d'utilisateurs différent de zéro
+df_filtered = df_filtered[df_filtered["Usually resident by means of travel to work, school, college or childcare (total) (Number)"] != 0]
 
 # Sélectionner uniquement la dernière colonne "total"
 total_users = df_filtered["Usually resident by means of travel to work, school, college or childcare (total) (Number)"]
@@ -120,10 +133,99 @@ for means_of_travel, proportion in total_users_by_hour.items():
     plt.plot(list(departure_counts.keys()), adjusted_distribution, label=means_of_travel)
 
 plt.xlabel("Heure de la journée")
-plt.ylabel("Proportion")
-plt.title("Proportion de chaque type de véhicule par heure de la journée")
+plt.ylabel("Nombre d'usager par type de véhicule")
+plt.title("Nombre d'usager par type de véhicule par heure de la journée")
 plt.xticks(rotation=45)
 plt.legend(loc="upper left")
 plt.grid(True)
 plt.tight_layout()
 plt.show()
+
+
+# Charger le fichier CSV
+df = pd.read_csv("Inis_Meain_population_aged_5_years_and_over_by_journey_time_to_work,_school_or_college.csv")
+
+# Supprimer les lignes avec des valeurs manquantes
+df = df.dropna()
+
+df_filtered = df[(df["Journey Time"] != "Not stated") & (df["Journey Time"] != "Total")]
+
+journey_time = df_filtered["Journey Time"]
+users_time = df_filtered["VALUE"]
+total_users_time = df_filtered["VALUE"].sum()
+
+
+# Créer le graphe
+plt.figure(figsize=(10, 6))
+plt.bar(journey_time, users_time)
+plt.xlabel("Journey Time")
+plt.ylabel("Total Users")
+plt.title("Total Users by Journey Time")
+plt.xticks(rotation=45, ha='right')
+plt.tight_layout()
+plt.show()
+
+
+sum_time_travel = 0
+
+for index, row in df_filtered.iterrows():
+    time = row["Journey Time"]
+    value = int(row["VALUE"])
+    if time == "Under 15 mins":
+        sum_time_travel += 10 * value
+    elif time == "1/4 hour - under 1/2 hour":
+        sum_time_travel += 22.5 * value
+    elif time == "1/2 hour - under 3/4 hour":
+        sum_time_travel += 37.5 * value
+    elif time == "3/4 hour - under 1 hour":
+        sum_time_travel += 52.5 * value
+    elif time == "1 hour - under 1 1/2 hours":
+        sum_time_travel += 75 * value
+    elif time == "1 1/2 hours and over":
+        sum_time_travel += 100 * value
+    else:
+        print("PROBLEM: not in time")
+
+sum_time_travel *= 2 # prendre en compte le matin et le soir
+
+sum_time_travel_hour = sum_time_travel/60
+
+mean_time_travel = sum_time_travel_hour / total_users_time
+
+proportion_engine = 0 #propostion de la mobilité qui est motorisée
+
+mobility_tot = [0 for i in range(len(list(departure_counts.keys())))]
+
+# Créer le graphe
+plt.figure(figsize=(10, 6))
+for means_of_travel, proportion in total_users_by_hour.items():
+    if means_of_travel not in ["On Foot", "Bicycle"]:
+        proportion_engine += proportion
+
+    mobility_val = 0
+
+    if means_of_travel not in ["On Foot", "Bicycle"]:
+        mobility_val = 40 * mean_time_travel * proportion
+
+    # Initialiser une liste pour stocker les valeurs de distribution ajustées
+    adjusted_distribution = []
+
+    # Multiplier chaque valeur de la distribution des départs par la proportion correspondante
+    for count in departure_counts.values():
+        adjusted_distribution.append(count * mobility_val)
+
+    for i in range(len(adjusted_distribution)):
+        mobility_tot[i] += adjusted_distribution[i]
+
+    # # Plot
+    # plt.plot(list(departure_counts.keys()), adjusted_distribution, label=means_of_travel)
+        
+plt.plot(list(departure_counts.keys()), mobility_tot)
+plt.xlabel("Heure de la journée")
+plt.ylabel("Passager-km")
+plt.title("Passager-km par heure de la journée")
+plt.xticks(rotation=45)
+plt.grid(True)
+plt.tight_layout()
+plt.show()
+
