@@ -15,32 +15,43 @@ departure_counts = {}
 for index, row in df.iterrows():
     time = row["Time Leaving Home"]
     value = int(row["VALUE"])
-    if "Before" in time:
-        if "06:30" in time:
-            time = "06:00 - 06:30"
-        departure_counts[time] = value
-    elif "Total" not in time:
+    # Si l'heure est avant 06:30
+    if "Before" in time and "06:30" in time:
+        time = "06:00"
+    elif "Total" not in time and "After" not in time:
+        # Si l'heure est de type 07:01 - 07:30, etc.
+        if "-" in time:
+            hour_start = int(time.split(":")[0])
+            minute_start = int(time.split("-")[0].split(":")[1])
+            if minute_start == 30:
+                hour_start += 1
+                minute_start = 0
+            time = f"{hour_start:02d}:00"  # Prendre seulement l'heure de début
+    if time in departure_counts:
+        departure_counts[time] += value
+    else:
         departure_counts[time] = value
 
 # Supprimer les données "Not Stated"
 departure_counts.pop("Not Stated", None)
+# Supprimer les données "Total"
+departure_counts.pop("Total", None)
 
-# Répartir uniformément les personnes "Après 9h30" entre 9h30 et 12h
+# Répartir uniformément les personnes "Après 9h30" entre 9h et 12h
 total_after_930 = departure_counts.get("After 09:30", 0)
 if total_after_930 > 0:
-    # Répartir uniformément entre 9h30 et 12h
-    departure_counts["09:30 - 10:00"] = total_after_930 // 5 + total_after_930 % 5
-    departure_counts["10:01 - 10:30"] = total_after_930 // 5
-    departure_counts["10:31 - 11:00"] = total_after_930 // 5
-    departure_counts["11:01 - 11:30"] = total_after_930 // 5
-    departure_counts["11:31 - 12:00"] = total_after_930 // 5
-
+    # Répartir uniformément entre 9h et 12h
+    departure_counts["09:00"] = departure_counts.get("09:00", 0) + total_after_930 // 4 + total_after_930 % 4
+    departure_counts["10:00"] = departure_counts.get("10:00", 0) + total_after_930 // 4
+    departure_counts["11:00"] = departure_counts.get("11:00", 0) + total_after_930 // 4
+    departure_counts["12:00"] = departure_counts.get("12:00", 0) + total_after_930 // 4
+    
 # Supprimer la clé "After 09:30"
 departure_counts.pop("After 09:30", None)
 
 # Définir les paramètres de la distribution gaussienne pour les retours
 peak_hour = 17
-std_deviation = 0.9
+std_deviation = 0.8
 
 # Créer une distribution gaussienne centrée autour de l'heure de pointe
 return_hours = np.arange(0, 24)
@@ -49,7 +60,7 @@ return_probabilities /= return_probabilities.sum()  # Normalisation
 
 # Calculer les retours probables en fonction de la distribution
 total_departures = sum(departure_counts.values())
-return_counts = {f"{hour:02d}:00 - {hour + 1:02d}:00": int(total_departures * prob) for hour, prob in zip(return_hours, return_probabilities)}
+return_counts = {f"{hour:02d}:00": int(total_departures * prob) for hour, prob in zip(return_hours, return_probabilities)}
 
 # Ajuster les retours pour correspondre à la somme des départs
 total_returns = sum(return_counts.values())
@@ -59,7 +70,7 @@ for key in return_counts:
 
 # Ajouter les valeurs de retour au dictionnaire
 for key, value in return_counts.items():
-    departure_counts[key] = value
+    departure_counts[key] = departure_counts.get(key, 0) + value
 
 # Trier les dictionnaires par clé
 departure_counts = dict(sorted(departure_counts.items()))
