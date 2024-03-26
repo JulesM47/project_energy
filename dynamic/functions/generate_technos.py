@@ -20,5 +20,5 @@ def generate_technologies(model):
     for techno_name in techno_to_create:
         techno_df = model.df[model.df["name"] == techno_name]
         techno = types[techno_df["type"].values[0]](techno_df, techno_name, model)
-        print(techno)
+        if model.debug: print(techno)
         model.techno_objects[techno.name] = techno

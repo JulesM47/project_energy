@@ -16,7 +16,7 @@ model = pyo.ConcreteModel("Arran Islands Static")
 #============================= Parameters  ====================================
 model.debug                 = False 
 model.savefig               = False  
-model.techno_names = ["PV", "E_BATT", "WT"]
+model.techno_names  = ["PV", "E_BATT", "WT"]
 techno_data         = pd.read_excel("Data/parameters.xlsx")
 model.global_params = {"rate": 0.07}
 model.T             = 24*365                       

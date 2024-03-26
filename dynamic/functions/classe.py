@@ -78,7 +78,6 @@ class techno():
         out += "VOM: "          + str(self.VOM)         + "\n"
         out += "lifetime: "     + str(self.lifetime)    + "\n"
         out += "capacity: "     + str(self.capacity)    + "\n"
-        out += "annualized_cost: " + str(self.annualized_cost) + "\n"
         return out
     
 
@@ -121,7 +120,7 @@ class storage(techno):
     def set_utilization_constraints(self):
         
         def batt_balance(model, t):
-            return (self.SOC[t+1]*self.capacity["STORAGE"] == self.SOC[t]*self.capacity["STORAGE"] - self.utilization_out[t] + self.utilization_in[t])
+            return (self.SOC[t+1]*self.capacity["STORAGE"] == self.SOC[t]*self.capacity["STORAGE"] - self.utilization_out[t]/self.factor_out_in + self.utilization_in[t]*self.factor_out_in)
         def SOC_cycle(model):
             return self.SOC[0] == self.SOC[self.model.T-1]
         def max_SOC(model, t):

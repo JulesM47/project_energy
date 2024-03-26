@@ -22,7 +22,7 @@ def set_carrier_constraints(model):
         for t in range(model.T):
             constraint.add(carrier_balance(model, CAD, t))
 
-def carrier_balance(model, carrier,t):
+def carrier_balance(model, carrier, t):
     """
     PRE : takes a pyomo model containing a list of techno objects stored in a list accessible through model.techno_objects
     POST: create a pyomo constraint, ensuring the balance for the carrier
