@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 # Charger le fichier CSV
-df = pd.read_csv("Inis_Meain_population_aged_5_years_and_over_by_time_leaving_home_to_travel_to_work,_school_or_college.csv")
+df = pd.read_csv("dynamic\Demand\mobility\Meain\Inis_Meain_population_aged_5_years_and_over_by_time_leaving_home_to_travel_to_work,_school_or_college.csv")
 
 # Supprimer les lignes avec des valeurs manquantes
 df = df.dropna()
@@ -88,7 +88,7 @@ plt.tight_layout()
 plt.show()
 
 # Charger le fichier CSV
-df = pd.read_csv("Inis_Meain_population_aged_5_years_and_over_by_means_of_travel_to_work,_school_or_college.csv")
+df = pd.read_csv("dynamic\Demand\mobility\Meain\Inis_Meain_population_aged_5_years_and_over_by_means_of_travel_to_work,_school_or_college.csv")
 
 # Supprimer les lignes avec des valeurs manquantes
 df = df.dropna()
@@ -143,7 +143,7 @@ plt.show()
 
 
 # Charger le fichier CSV
-df = pd.read_csv("Inis_Meain_population_aged_5_years_and_over_by_journey_time_to_work,_school_or_college.csv")
+df = pd.read_csv("dynamic\Demand\mobility\Meain\Inis_Meain_population_aged_5_years_and_over_by_journey_time_to_work,_school_or_college.csv")
 
 # Supprimer les lignes avec des valeurs manquantes
 df = df.dropna()

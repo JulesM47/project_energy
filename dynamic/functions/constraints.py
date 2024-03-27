@@ -16,7 +16,7 @@ def set_carrier_constraints(model):
     PRE : takes a pyomo model containing a list of techno objects stored in a list accessible through model.techno_objects
     POST: for each time t of T, create a balance constraint for each carrier
     # """
-    for CAD in ["ELEC"]:
+    for CAD in ["ELEC", "LTH"]:
         setattr(model, f"constraint_{CAD}", pyo.ConstraintList())
         constraint = getattr(model, f"constraint_{CAD}")
         for t in range(model.T):

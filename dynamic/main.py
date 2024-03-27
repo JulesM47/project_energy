@@ -16,13 +16,14 @@ model = pyo.ConcreteModel("Arran Islands Static")
 #============================= Parameters  ====================================
 model.debug                 = False 
 model.savefig               = False  
-model.techno_names  = ["PV", "E_BATT", "WT"]
+model.techno_names  = ["PV", "E_BATT", "WT", "HP_DEC_7"]
 techno_data         = pd.read_excel("Data/parameters.xlsx")
 model.global_params = {"rate": 0.07}
 model.T             = 24*365                       
 model.df            = techno_data
 model.demand                = {}
 model.demand["ELEC"] = pd.read_csv('dynamic\Demand\Electricity\ARAN_demand.csv', )["ARAN Demand"][:model.T]
+model.demand["LTH"]  = pd.read_csv('dynamic\Demand\Heat\Heat_demand_no_tourists.csv', )["Heat demand ARAN"][:model.T]
 #==============================================================================
 
 generate_technologies(model)

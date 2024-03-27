@@ -41,7 +41,7 @@ class techno():
         self.capacity   = ast.literal_eval(df["capacity_out"].values[0])
         self.display_name       = df["display_name"].values[0]
         self.type               = df["type"].values[0]
-        self.CAD_in             = df["CAD_in"].values[0]
+        self.CAD_in             = df["CAD_in"].values[0] if df["CAD_in"].values[0] != "/" else None
         self.CAD_out            = df["CAD_out"].values[0]
         self.factor_out_in      = df["factor_out_in"].values[0]
         self.type               = df["type"].values[0]
@@ -55,16 +55,21 @@ class techno():
         ### CAD_out
         self.balance[self.CAD_out] = [self.capacity[self.CAD_out] * self.utilization[t] for t in range(self.model.T)]
 
-    def set_utilization_constraints(self):
-        setattr(self.model, f"constraint_{self.name}_{self.CAD_out}", pyo.Constraint(rule=self.utilization<=self.var))
+        ### CAD_in
+        if self.CAD_in != None:
+            self.balance[self.CAD_in] = [-1* self.capacity[self.CAD_out] / self.factor_out_in * self.utilization[t] for t in range(self.model.T)]
 
+
+    def set_utilization_constraints(self):
+        setattr(self.model, f"constraint_{self.name}_{self.CAD_out}", pyo.Constraint(range(self.model.T), rule=self.utilization<=self.var * np.ones(self.model.T)))
+    
     def get_annualized_cost(self):
         """
         return the annualized cost of the techno computed from the Stockholm Environmental Institue definition : (https://leap.sei.org/help/Expressions/AnnualizedCost.htm)
         """
         rate    = self.model.global_params["rate"]
         CRF     = rate/(1-(1+rate)**(-self.lifetime))
-        if self.VOM == 0:
+        if True: #self.VOM == 0: NOT TAKING VOM INTO ACCOUNT NOW
             return self.var * (self.CAPEX*CRF + self.FOM) 
 
         else:
@@ -120,7 +125,7 @@ class storage(techno):
     def set_utilization_constraints(self):
         
         def batt_balance(model, t):
-            return (self.SOC[t+1]*self.capacity["STORAGE"] == self.SOC[t]*self.capacity["STORAGE"] - self.utilization_out[t]/self.factor_out_in + self.utilization_in[t]*self.factor_out_in)
+            return (self.SOC[t+1]*self.capacity["STORAGE"] == self.SOC[t]*self.capacity["STORAGE"] - self.utilization_out[t]*self.capacity["ELEC"]/self.factor_out_in + self.utilization_in[t]*self.capacity["ELEC"]*self.factor_out_in)
         def SOC_cycle(model):
             return self.SOC[0] == self.SOC[self.model.T-1]
         def max_SOC(model, t):
