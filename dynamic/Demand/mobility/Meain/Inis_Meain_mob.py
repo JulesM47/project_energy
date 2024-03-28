@@ -108,6 +108,7 @@ means_of_travel = df_filtered["Means of Travel"]
 # Créer le graphe
 plt.figure(figsize=(10, 6))
 plt.bar(means_of_travel, total_users)
+print(total_users)
 plt.xlabel("Means of Travel")
 plt.ylabel("Total Users")
 plt.title("Total Users by Means of Travel")
