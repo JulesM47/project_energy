@@ -7,7 +7,7 @@ class techno():
     """
     A class storing all data related to a technology. It could represent a PV, a WT, an HP but also a car, a battery etc...
     """
-    def __init__(self, df, name, model) -> None: 
+    def __init__(self, df, model) -> None: 
 
         self.set_params(df, model)
 
@@ -32,19 +32,23 @@ class techno():
             - lifetime is an int
             - capacity is a dictionary
         """
-        self.model = model
+        self.model      = model
         self.name       = df["name"].values[0]
         self.CAPEX      = df["CAPEX"].values[0]
         self.FOM        = df["FOM"].values[0]
         self.VOM        = df["VOM"].values[0]
         self.lifetime   = df["lifetime"].values[0]
-        self.capacity   = ast.literal_eval(df["capacity"].values[0])
+        self.capacity   = ast.literal_eval(df["capacity"].values[0]) 
+
         self.display_name       = df["display_name"].values[0]
         self.type               = df["type"].values[0]
         self.CAD_in             = df["CAD_in"].values[0] if df["CAD_in"].values[0] != "/" else None
         self.CAD_out            = df["CAD_out"].values[0]
         self.factor_out_in      = df["factor_out_in"].values[0]
         self.type               = df["type"].values[0]
+        self.df                 = df
+        # self.capacity   = df["capacity"].values[0] if self.type=="transport" else ast.literal_eval(df["capacity"].values[0]) 
+
     
     def set_balance(self):
         """
@@ -88,8 +92,8 @@ class techno():
 
 class renewable(techno):
 
-    def __init__(self, df, name, model):
-        super().__init__(df, name, model)
+    def __init__(self, df, model):
+        super().__init__(df, model)
         load_factor_file = "Data/load_factor_"+self.display_name+".csv"
         self.load_factor = np.loadtxt(load_factor_file)[:self.model.T]
         self.set_utilization_constraints()
@@ -100,22 +104,22 @@ class renewable(techno):
 
 class storage(techno):
 
-    def __init__(self, df, name, model) -> None:
+    def __init__(self, df, model) -> None:
 
         self.set_params(df, model)
 
         ### Creating the variables
-        setattr(model, f"var_{name}", pyo.Var(within=pyo.NonNegativeReals))
-        self.var = getattr(model, f"var_{name}")
+        setattr(model, f"var_{self.name}", pyo.Var(within=pyo.NonNegativeReals))
+        self.var = getattr(model, f"var_{self.name}")
 
-        setattr(model, f"var_{name}_SOC", pyo.Var(range(model.T), domain=pyo.NonNegativeReals))
-        self.SOC = getattr(model, f"var_{name}_SOC")
+        setattr(model, f"var_{self.name}_SOC", pyo.Var(range(model.T), domain=pyo.NonNegativeReals))
+        self.SOC = getattr(model, f"var_{self.name}_SOC")
 
-        setattr(model, f"var_{name}_utilization_out", pyo.Var(range(model.T), domain=pyo.NonNegativeReals))
-        self.utilization_out = getattr(model, f"var_{name}_utilization_out")
+        setattr(model, f"var_{self.name}_utilization_out", pyo.Var(range(model.T), domain=pyo.NonNegativeReals))
+        self.utilization_out = getattr(model, f"var_{self.name}_utilization_out")
 
-        setattr(model, f"var_{name}_utilization_in", pyo.Var(range(model.T), domain=pyo.NonNegativeReals))
-        self.utilization_in = getattr(model, f"var_{name}_utilization_in")
+        setattr(model, f"var_{self.name}_utilization_in", pyo.Var(range(model.T), domain=pyo.NonNegativeReals))
+        self.utilization_in = getattr(model, f"var_{self.name}_utilization_in")
 
         self.set_balance()
         self.annualized_cost = self.get_annualized_cost()
@@ -152,35 +156,51 @@ class storage(techno):
 
 class general(techno):
     
-    def __init__(self, df, name, model) -> None:
-        super().__init__(df, name, model)
+    def __init__(self, df, model) -> None:
+        super().__init__(df, model)
         self.set_utilization_constraints()
 
 class transport(techno):
     
-    def __init__(self, df, name, model) -> None:
+    def __init__(self, df, model) -> None:
         self.set_params(df, model)
 
-        self.var = 0
-        self.utilization = 0
+        self.var = 10 #random for now
+        self.set_coupling_constraint()
+        self.compute_consumption() #to
+        self.set_additionnal_storage_constraints()
+        self.annualized_cost = self.get_annualized_cost()
+        self.balance = {} #to be set later warning with elec (already in the battery : don't account twice)
 
-        df = {"name": name + "_BATT", "CAPEX": 0, "FOM": 0, "VOM": 0, "lifetime": self.lifetime, "capacity": self.capacity, "display_name": self.display_name+"_BATT", "type": "storage", "CAD_in": self.CAD_in, "CAD_out": self.CAD_out, "factor_out_in": self.df["factor2"].values[0]}
-        self.batt = storage(df, name, model)
+    def set_coupling_constraint(self):
+        self.batt   = self.model.techno_objects[self.display_name+"_BATT"]
+        setattr(self.model, f"constraint_{self.name}_coupling", pyo.Constraint(expr=self.var == self.batt.var))  
 
-
-        self.set_balance()
-        self.annualized_cost    = self.get_annualized_cost()
-             
-
+    def compute_consumption(self):
+        distance = 20
+        self.consumption = distance*self.factor_out_in/self.batt.factor_out_in*self.var #MWh
+    
     def set_additionnal_storage_constraints(self):
-        batt = self.batt
+        batt        = self.batt
+        arrival     = self.model.global_params["arrival_time"]
+        departure   = self.model.global_params["departure_time"]
 
-        departure_SOC_hour  = [5 + 24*t  for t in range(365)]
-        arrival_SOC_hour    = [20 + 24*t  for t in range(365)]
+        def limit_batt_charging(model, t): #they might be a smarter way to declare this constaint to avoid trivial contraint during the day where the mean is used for transport
+            return batt.utilization_in[t] <= self.var*model.charge_availability[t]
+        
+        def limit_batt_discharging(model, t):
+            return batt.utilization_out[t] <= self.var*model.charge_availability[t]
+        
+        def min_SOC_departure(model,d):
+            return batt.SOC[d*departure] >= self.var*self.model.global_params["departure_SOC"]
+        
+        def road_utilization(model,d): #doesn't work --> model infesible maybe problem with battery constraints
+            return  batt.utilization_out[d*arrival] == self.consumption
 
-        # SOC: 
-        # -> # units at departure
-
-        # utilization out: 0 all time
-        # utilization in: 0 between 5 and 20
-
+        #ça marche mais ça rend inutile deux contraintes déjà imposée à la batterie
+        setattr(self.model, f"constraint_{self.name}_batt_charing",     pyo.Constraint(range(self.model.T), rule=limit_batt_charging))
+        setattr(self.model, f"constraint_{self.name}_batt_discharging", pyo.Constraint(range(self.model.T), rule=limit_batt_discharging))
+        
+        #departure imposed SOC and return SOC
+        setattr(self.model, f"constraint_{self.name}_departure_SOC",    pyo.Constraint(range(self.model.D), rule=min_SOC_departure))
+        # setattr(self.model, f"constraint_{self.name}_return_SOC",       pyo.Constraint(range(self.model.D), rule=road_utilization))
