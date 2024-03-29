@@ -9,6 +9,8 @@ hdd_setpoint = 16 #°C https://en.wikipedia.org/wiki/Heating_degree_day
 
 df['T to heat'] = np.full(len(df['T2m']),hdd_setpoint) - df['T2m'] 
 
+for i in range(len(df['T to heat'])) :
+    if df['T to heat'][i] < 0.0 : df['T to heat'][i] = 0.0
 tot_temp_difference = df['T to heat'].sum()
 
 tot_heating_demand = 7760.4 #MWh
@@ -19,7 +21,7 @@ df['Hot water demand'] = np.full(len(df),prop_hot_water*tot_heating_demand/8760)
 #Without Tourism
 df['Heat demand ARAN'] = df['Space Heating demand'] + df['Hot water demand']
 
-# df['Heat demand ARAN'].to_csv('Heat_demand_no_tourists', index=False, header=True)
+df['Heat demand ARAN'].to_csv('Heat_demand_no_tourists', index=False, header=True)
 
 n_hours = 7860
 
