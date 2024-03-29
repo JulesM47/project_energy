@@ -24,6 +24,10 @@ model.df            = techno_data
 model.demand                = {}
 model.demand["ELEC"] = pd.read_csv('dynamic\Demand\Electricity\ARAN_demand.csv', )["ARAN Demand"][:model.T]
 model.demand["LTH"]  = pd.read_csv('dynamic\Demand\Heat\Heat_demand_no_tourists.csv', )["Heat demand ARAN"][:model.T]
+model.demand["PML"]  = {"Departure": [],
+                        "Arrival": [],
+                        "Length": {(0,2): 0.3},
+                        "Mix": pd.DataFrame()}
 #==============================================================================
 
 generate_technologies(model)

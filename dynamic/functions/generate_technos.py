@@ -1,6 +1,6 @@
 import pandas as pd
 #from file classes in folder functions import the classes renewable, storage, general
-from functions.classe import renewable, storage, general
+from functions.classe import renewable, storage, general, transport
 def generate_technologies(model):
     """
     PRE : model is a pyomo model containing the following attributes:
@@ -15,7 +15,7 @@ def generate_technologies(model):
     """
     model.techno_objects        = {}
     techno_to_create = model.techno_names
-    types = {"renewable": renewable, "storage": storage, "general": general}
+    types = {"renewable": renewable, "storage": storage, "general": general, "transport": transport}
 
     for techno_name in techno_to_create:
         techno_df = model.df[model.df["name"] == techno_name]

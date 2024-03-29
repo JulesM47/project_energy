@@ -38,7 +38,7 @@ class techno():
         self.FOM        = df["FOM"].values[0]
         self.VOM        = df["VOM"].values[0]
         self.lifetime   = df["lifetime"].values[0]
-        self.capacity   = ast.literal_eval(df["capacity_out"].values[0])
+        self.capacity   = ast.literal_eval(df["capacity"].values[0])
         self.display_name       = df["display_name"].values[0]
         self.type               = df["type"].values[0]
         self.CAD_in             = df["CAD_in"].values[0] if df["CAD_in"].values[0] != "/" else None
@@ -155,3 +155,32 @@ class general(techno):
     def __init__(self, df, name, model) -> None:
         super().__init__(df, name, model)
         self.set_utilization_constraints()
+
+class transport(techno):
+    
+    def __init__(self, df, name, model) -> None:
+        self.set_params(df, model)
+
+        self.var = 0
+        self.utilization = 0
+
+        df = {"name": name + "_BATT", "CAPEX": 0, "FOM": 0, "VOM": 0, "lifetime": self.lifetime, "capacity": self.capacity, "display_name": self.display_name+"_BATT", "type": "storage", "CAD_in": self.CAD_in, "CAD_out": self.CAD_out, "factor_out_in": self.df["factor2"].values[0]}
+        self.batt = storage(df, name, model)
+
+
+        self.set_balance()
+        self.annualized_cost    = self.get_annualized_cost()
+             
+
+    def set_additionnal_storage_constraints(self):
+        batt = self.batt
+
+        departure_SOC_hour  = [5 + 24*t  for t in range(365)]
+        arrival_SOC_hour    = [20 + 24*t  for t in range(365)]
+
+        # SOC: 
+        # -> # units at departure
+
+        # utilization out: 0 all time
+        # utilization in: 0 between 5 and 20
+
