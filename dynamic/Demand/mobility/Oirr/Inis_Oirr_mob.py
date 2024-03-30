@@ -116,12 +116,13 @@ plt.tight_layout()
 plt.show()
 
 # Calculer les proportions de chaque type de véhicule pour chaque heure de la journée
-total_users_by_hour = df_filtered.groupby("Means of Travel")["Usually resident by means of travel to work, school, college or childcare (total) (Number)"].sum()
-total_users_by_hour = total_users_by_hour / total_users_by_hour.sum()  # Calculer les proportions
+absolute_users_by_means = df_filtered.groupby("Means of Travel")["Usually resident by means of travel to work, school, college or childcare (total) (Number)"].sum()
+proportion_users_by_means = absolute_users_by_means / absolute_users_by_means.sum()  # Calculer les proportions
+
 
 # Créer le graphe
 plt.figure(figsize=(10, 6))
-for means_of_travel, proportion in total_users_by_hour.items():
+for means_of_travel, proportion in proportion_users_by_means.items():
     # Initialiser une liste pour stocker les valeurs de distribution ajustées
     adjusted_distribution = []
 
@@ -166,6 +167,79 @@ plt.tight_layout()
 plt.show()
 
 
+# Source vitesse en fonction des moyen de trasport voir google maps pour chaque ile, valeur temps et vitesse à adapter aussi pour chaque ile
+distance_dict = {"0 - 4 [km]" : 0}
+for means_of_travel, proportion in proportion_users_by_means.items():
+    for index, row in df_filtered.iterrows():
+        time = row["Journey Time"]
+        value = int(row["VALUE"])
+        distance = 0
+        if time == "Under 15 mins":
+            time_hour = 10 / 60
+            if means_of_travel == "On Foot":
+                distance = time_hour * 4
+                adjusted_proportion = proportion
+            elif means_of_travel == "Bicycle":
+                distance = time_hour * 17
+                adjusted_proportion = proportion
+            else:
+                distance = time_hour * 21
+                adjusted_proportion = proportion
+        elif time == "1/4 hour - under 1/2 hour":
+            time_hour =  22.5 / 60
+            if means_of_travel == "On Foot":
+                distance = time_hour * 4
+        elif time == "1/2 hour - under 3/4 hour":
+            time_hour = 37.5 / 60
+            if means_of_travel == "On Foot":
+                distance = time_hour * 4
+        elif time == "3/4 hour - under 1 hour":
+            time_hour = 52.5 / 60
+            if means_of_travel == "On Foot":
+                distance = time_hour * 4
+        elif time == "1 hour - under 1 1/2 hours":
+            time_hour = 75 / 60
+            if means_of_travel == "On Foot":
+                distance = time_hour * 3.2
+        elif time == "1 1/2 hours and over":
+            time_hour = 100 / 60
+            if means_of_travel == "On Foot":
+                distance = time_hour * 2.4
+        else:
+            print("PROBLEM: not in time")
+        
+        if 0 <= distance <= 4:
+            distance_dict["0 - 4 [km]"] += value * proportion
+
+for dist, occur in distance_dict.items():
+    distance_dict[dist] = round(occur)
+
+sum_occur_over_distances = sum(distance_dict.values())
+
+
+# Créer le graphe
+plt.figure(figsize=(10, 6))
+for dist, occur in distance_dict.items():
+    # Initialiser une liste pour stocker les valeurs de distribution ajustées
+    adjusted_distribution = []
+
+    # Multiplier chaque valeur de la distribution des départs par la proportion correspondante
+    for count in departure_counts.values():
+        adjusted_distribution.append(count * occur / sum_occur_over_distances)
+
+    # Plot
+    plt.plot(list(departure_counts.keys()), adjusted_distribution, label=dist)
+
+plt.xlabel("Heure de la journée")
+plt.ylabel("Nombre de départ par range de distance")
+plt.title("Nombre de départ par range de distance par heure de la journée")
+plt.xticks(rotation=45)
+plt.legend(loc="upper left")
+plt.grid(True)
+plt.tight_layout()
+plt.show()
+
+
 sum_time_travel = 0
 
 for index, row in df_filtered.iterrows():
@@ -198,7 +272,7 @@ mobility_tot = [0 for i in range(len(list(departure_counts.keys())))]
 
 # Créer le graphe
 plt.figure(figsize=(10, 6))
-for means_of_travel, proportion in total_users_by_hour.items():
+for means_of_travel, proportion in proportion_users_by_means.items():
     if means_of_travel not in ["On Foot", "Bicycle"]:
         proportion_engine += proportion
 
@@ -222,7 +296,7 @@ for means_of_travel, proportion in total_users_by_hour.items():
         
 plt.plot(list(departure_counts.keys()), mobility_tot)
 plt.xlabel("Heure de la journée")
-plt.ylabel("Passager-km")
+plt.ylabel("Passager-km (motorised mobility)")
 plt.title("Passager-km par heure de la journée")
 plt.xticks(rotation=45)
 plt.grid(True)
