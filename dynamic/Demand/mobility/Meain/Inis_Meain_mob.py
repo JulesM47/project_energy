@@ -1,6 +1,8 @@
 import pandas as pd
 import matplotlib.pyplot as plt
 import numpy as np
+import csv
+import copy
 
 # Charger le fichier CSV
 df = pd.read_csv("Inis_Meain_population_aged_5_years_and_over_by_time_leaving_home_to_travel_to_work,_school_or_college.csv")
@@ -223,7 +225,8 @@ for dist, occur in distance_dict.items():
     distance_dict[dist] = round(occur)
 sum_occur_over_distances = sum(distance_dict.values())
 
-
+matrice = []
+rangeList = []
 # Créer le graphe
 plt.figure(figsize=(10, 6))
 for dist, occur in distance_dict.items():
@@ -234,6 +237,8 @@ for dist, occur in distance_dict.items():
     for count in departure_counts.values():
         adjusted_distribution.append(count * occur / sum_occur_over_distances)
 
+    matrice.append(adjusted_distribution)
+    rangeList.append(dist)
     # Plot
     plt.plot(list(departure_counts.keys()), adjusted_distribution, label=dist)
 
@@ -246,6 +251,35 @@ plt.grid(True)
 plt.tight_layout()
 #plt.show()
 
+#########################
+### write in csv file ###
+#########################
+
+# Sample data structured as rows
+copy = copy.deepcopy(matrice)
+for i in range(0, len(matrice)):
+    for j in range(364):
+        matrice[i].extend(copy[i])
+
+    title = 'Meain '+rangeList[i]
+    matrice[i].insert(0, title)
+
+data_rows = matrice
+
+# File path to write CSV data
+file_path = 'Mobility_demand_no_tourist_Meain.csv'
+
+# Transpose the data
+data_columns = list(map(list, zip(*data_rows)))
+
+# Writing transposed data to the CSV file
+with open(file_path, 'w', newline='') as csvfile:
+    csv_writer = csv.writer(csvfile)
+    csv_writer.writerows(data_columns)
+
+#######################
+### end of csv file ###
+#######################
 
 sum_time_travel = 0
 
