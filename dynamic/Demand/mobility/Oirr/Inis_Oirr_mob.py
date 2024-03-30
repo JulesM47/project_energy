@@ -189,31 +189,35 @@ for means_of_travel, proportion in proportion_users_by_means.items():
             time_hour =  22.5 / 60
             if means_of_travel == "On Foot":
                 distance = time_hour * 4
+                adjusted_proportion = 1
         elif time == "1/2 hour - under 3/4 hour":
             time_hour = 37.5 / 60
             if means_of_travel == "On Foot":
                 distance = time_hour * 4
+                adjusted_proportion = 1
         elif time == "3/4 hour - under 1 hour":
             time_hour = 52.5 / 60
             if means_of_travel == "On Foot":
                 distance = time_hour * 4
+                adjusted_proportion = 1
         elif time == "1 hour - under 1 1/2 hours":
             time_hour = 75 / 60
             if means_of_travel == "On Foot":
                 distance = time_hour * 3.2
+                adjusted_proportion = 1
         elif time == "1 1/2 hours and over":
             time_hour = 100 / 60
             if means_of_travel == "On Foot":
                 distance = time_hour * 2.4
+                adjusted_proportion = 1
         else:
             print("PROBLEM: not in time")
         
-        if 0 <= distance <= 4:
-            distance_dict["0 - 4 [km]"] += value * proportion
+        if 0 < distance <= 4:
+            distance_dict["0 - 4 [km]"] += value * adjusted_proportion
 
 for dist, occur in distance_dict.items():
     distance_dict[dist] = round(occur)
-
 sum_occur_over_distances = sum(distance_dict.values())
 
 
