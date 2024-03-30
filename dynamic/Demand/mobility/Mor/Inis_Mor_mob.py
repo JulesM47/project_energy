@@ -168,7 +168,7 @@ plt.show()
 
 
 # Source vitesse en fonction des moyen de trasport voir google maps pour chaque ile, valeur temps et vitesse à adapter aussi pour chaque ile
-distance_dict = {"0 - 4 [km]" : 0, "4 - 10 [km]" : 0, "10 - 17 [km]" : 0}
+distance_dict = {"0 - 3 [km]" : 0, "3 - 10 [km]" : 0, "10 - 17 [km]" : 0}
 for means_of_travel, proportion in proportion_users_by_means.items():
     for index, row in df_filtered.iterrows():
         time = row["Journey Time"]
@@ -225,10 +225,10 @@ for means_of_travel, proportion in proportion_users_by_means.items():
         else:
             print("PROBLEM: not in time")
         
-        if 0 < distance <= 4:
-            distance_dict["0 - 4 [km]"] += value * adjusted_proportion
-        elif 4 < distance <= 10:
-            distance_dict["4 - 10 [km]"] += value * adjusted_proportion
+        if 0 < distance <= 3:
+            distance_dict["0 - 3 [km]"] += value * adjusted_proportion
+        elif 3 < distance <= 10:
+            distance_dict["3 - 10 [km]"] += value * adjusted_proportion
         elif 10 < distance <= 17:
             distance_dict["10 - 17 [km]"] += value * adjusted_proportion
 
