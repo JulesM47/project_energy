@@ -85,7 +85,7 @@ plt.xticks(rotation=45)
 plt.legend()
 plt.grid(True)
 plt.tight_layout()
-plt.show()
+#plt.show()
 
 # Charger le fichier CSV
 df = pd.read_csv("Inis_Meain_population_aged_5_years_and_over_by_means_of_travel_to_work,_school_or_college.csv")
@@ -113,7 +113,7 @@ plt.ylabel("Total Users")
 plt.title("Total Users by Means of Travel")
 plt.xticks(rotation=45, ha='right')
 plt.tight_layout()
-plt.show()
+#plt.show()
 
 # Calculer les proportions de chaque type de véhicule pour chaque heure de la journée
 absolute_users_by_means = df_filtered.groupby("Means of Travel")["Usually resident by means of travel to work, school, college or childcare (total) (Number)"].sum()
@@ -140,7 +140,7 @@ plt.xticks(rotation=45)
 plt.legend(loc="upper left")
 plt.grid(True)
 plt.tight_layout()
-plt.show()
+#plt.show()
 
 
 # Charger le fichier CSV
@@ -164,11 +164,11 @@ plt.ylabel("Total Users")
 plt.title("Total Users by Journey Time")
 plt.xticks(rotation=45, ha='right')
 plt.tight_layout()
-plt.show()
+#plt.show()
 
 
 # Source vitesse en fonction des moyen de trasport voir google maps pour chaque ile, valeur temps et vitesse à adapter aussi pour chaque ile
-distance_dict = {"0 - 4 [km]" : 0}
+distance_dict = {"0 - 2 [km]" : 0, "2 - 5 [km]" : 0}
 for means_of_travel, proportion in proportion_users_by_means.items():
     for index, row in df_filtered.iterrows():
         time = row["Journey Time"]
@@ -213,8 +213,11 @@ for means_of_travel, proportion in proportion_users_by_means.items():
         else:
             print("PROBLEM: not in time")
         
-        if 0 < distance <= 4:
-            distance_dict["0 - 4 [km]"] += value * adjusted_proportion
+        if 0 < distance <= 2:
+            distance_dict["0 - 2 [km]"] += value * adjusted_proportion
+
+        if 2 < distance <= 5:
+            distance_dict["2 - 5 [km]"] += value * adjusted_proportion
 
 for dist, occur in distance_dict.items():
     distance_dict[dist] = round(occur)
@@ -241,7 +244,7 @@ plt.xticks(rotation=45)
 plt.legend(loc="upper left")
 plt.grid(True)
 plt.tight_layout()
-plt.show()
+#plt.show()
 
 
 sum_time_travel = 0
