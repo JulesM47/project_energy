@@ -23,7 +23,7 @@ def generate_technologies(model):
 
 def generate_techno(techno_name,model):
     if model.debug: print(f"Creating {techno_name}")
-    techno_df = model.df[model.df["display_name"] == techno_name]
+    techno_df = model.df[model.df["name"] == techno_name]
     techno = model.types[techno_df["type"].values[0]](techno_df, model)
     if model.debug: print(techno)
-    model.techno_objects[techno.display_name] = techno
+    model.techno_objects[techno.name] = techno

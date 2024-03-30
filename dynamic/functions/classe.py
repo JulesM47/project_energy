@@ -73,9 +73,14 @@ class techno():
         """
         rate    = self.model.global_params["rate"]
         CRF     = rate/(1-(1+rate)**(-self.lifetime))
-        if True: #self.VOM == 0: NOT TAKING VOM INTO ACCOUNT NOW
-            return self.var * (self.CAPEX*CRF + self.FOM) 
 
+        if type(self) == storage:
+            tot_balance = [self.capacity[self.CAD_out] * (self.utilization_out[t] + self.utilization_in[t]) for t in range(self.model.T)]
+            return self.var * (self.CAPEX*CRF + self.FOM) + self.VOM*sum(tot_balance)
+
+        elif True: #self.VOM == 0: NOT TAKING VOM INTO ACCOUNT NOW
+            return self.var * (self.CAPEX*CRF + self.FOM) 
+           
         else:
             return self.var * (self.CAPEX*CRF + self.FOM) + self.VOM*sum(self.balance[self.CAD_out])
 
@@ -142,8 +147,10 @@ class storage(techno):
         setattr(self.model, f"constraint_{self.name}_balance",  pyo.Constraint(range(self.model.T-1), rule=batt_balance))
         setattr(self.model, f"constraint_{self.name}_SOC_end",  pyo.Constraint(rule=SOC_cycle))
         setattr(self.model, f"constraint_{self.name}_SOC",      pyo.Constraint(range(self.model.T), rule=max_SOC))
-        setattr(self.model, f"constraint_{self.name}_in_{self.CAD_out}", pyo.Constraint(range(self.model.T), rule=max_in))
-        setattr(self.model, f"constraint_{self.name}_out_{self.CAD_out}", pyo.Constraint(range(self.model.T), rule=max_out))
+        
+        if self.name not in self.model.mobility_names:
+            setattr(self.model, f"constraint_{self.name}_in_{self.CAD_out}", pyo.Constraint(range(self.model.T), rule=max_in))
+            setattr(self.model, f"constraint_{self.name}_out_{self.CAD_out}", pyo.Constraint(range(self.model.T), rule=max_out))
 
         
     def set_balance(self):
@@ -184,12 +191,13 @@ class transport(techno):
         batt        = self.batt
         arrival     = self.model.global_params["arrival_time"]
         departure   = self.model.global_params["departure_time"]
+        discharging_at_arrival = np.ones(self.model.T) + np.array([self.consumption if t%24 == arrival else 0 for t in range(self.model.T)])
 
         def limit_batt_charging(model, t): #they might be a smarter way to declare this constaint to avoid trivial contraint during the day where the mean is used for transport
             return batt.utilization_in[t] <= self.var*model.charge_availability[t]
         
         def limit_batt_discharging(model, t):
-            return batt.utilization_out[t] <= self.var*model.charge_availability[t]
+            return batt.utilization_out[t] <= self.var*model.charge_availability[t]*discharging_at_arrival[t]
         
         def min_SOC_departure(model,d):
             return batt.SOC[d*24+departure] >= self.var*self.model.global_params["departure_SOC"]
@@ -197,7 +205,6 @@ class transport(techno):
         def road_utilization(model,d): #warning --> this constraint could make the model infeasible not respecting contraints of battery
             return  batt.utilization_out[d*24+arrival] == self.consumption*self.var
 
-        #ça marche mais ça rend inutile deux contraintes déjà imposée à la batterie
         setattr(self.model, f"constraint_{self.name}_batt_charing",     pyo.Constraint(range(self.model.T), rule=limit_batt_charging))
         setattr(self.model, f"constraint_{self.name}_batt_discharging", pyo.Constraint(range(self.model.T), rule=limit_batt_discharging))
         
