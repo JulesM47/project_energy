@@ -15,19 +15,19 @@ initialize_start = time.time()
 model = pyo.ConcreteModel("Arran Islands Static")
 
 #============================= Parameters  ====================================
-model.debug                 = False 
-model.savefig               = False  
-model.techno_names  = ["PV", "WT", "HPA", "E_BATT"]
+model.debug          = False 
+model.savefig        = False  
+model.techno_names   = ["PV", "WT", "HPA", "E_BATT"]
 model.mobility_names = ["EV_BATT","EV"]
-techno_data         = pd.read_excel("Data/parameters.xlsx")
-model.global_params = {"rate": 0.07,
+techno_data          = pd.read_excel("Data/parameters.xlsx")
+model.global_params  = {"rate": 0.07,
                        "departure_time": 5,
                        "arrival_time": 20,
-                       "departure_SOC": 1}
-model.D             = 365
-model.T             = 24*model.D
-model.df            = techno_data
-model.demand                = {}
+                       "departure_SOC": 0.9}
+model.D              = 7
+model.T              = 24*model.D
+model.df             = techno_data
+model.demand         = {}
 model.demand["ELEC"] = pd.read_csv('dynamic\Demand\Electricity\ARAN_demand.csv', )["ARAN Demand"][:model.T]
 model.demand["LTH"]  = pd.read_csv('dynamic\Demand\Heat\Heat_demand_no_tourists.csv', )["Heat demand ARAN"][:model.T]
 model.demand["PML"]  = {"Departure": [],
@@ -49,4 +49,3 @@ solve_end = time.time()
 print("Solving time {} seconds \n".format(solve_end - initialize_end))
 print("\n =================== Model Print ===================\n")
 plots(model)
-

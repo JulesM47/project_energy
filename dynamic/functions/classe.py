@@ -165,7 +165,7 @@ class transport(techno):
     def __init__(self, df, model) -> None:
         self.set_params(df, model)
 
-        self.var = 10 #random for now
+        self.var = 100 #random for now
         self.set_coupling_constraint()
         self.compute_consumption() #to
         self.set_additionnal_storage_constraints()
@@ -177,7 +177,7 @@ class transport(techno):
         setattr(self.model, f"constraint_{self.name}_coupling", pyo.Constraint(expr=self.var == self.batt.var))  
 
     def compute_consumption(self):
-        distance = 20
+        distance = 50
         self.consumption = distance*self.factor_out_in/self.batt.factor_out_in*self.var #MWh
     
     def set_additionnal_storage_constraints(self):
@@ -192,10 +192,10 @@ class transport(techno):
             return batt.utilization_out[t] <= self.var*model.charge_availability[t]
         
         def min_SOC_departure(model,d):
-            return batt.SOC[d*departure] >= self.var*self.model.global_params["departure_SOC"]
+            return batt.SOC[d*24+departure] >= self.var*self.model.global_params["departure_SOC"]
         
-        def road_utilization(model,d): #doesn't work --> model infesible maybe problem with battery constraints
-            return  batt.utilization_out[d*arrival] == self.consumption
+        def road_utilization(model,d): #warning --> this constraint could make the model infeasible not respecting contraints of battery
+            return  batt.utilization_out[d*24+arrival] == self.consumption*self.var
 
         #ça marche mais ça rend inutile deux contraintes déjà imposée à la batterie
         setattr(self.model, f"constraint_{self.name}_batt_charing",     pyo.Constraint(range(self.model.T), rule=limit_batt_charging))
@@ -203,4 +203,4 @@ class transport(techno):
         
         #departure imposed SOC and return SOC
         setattr(self.model, f"constraint_{self.name}_departure_SOC",    pyo.Constraint(range(self.model.D), rule=min_SOC_departure))
-        # setattr(self.model, f"constraint_{self.name}_return_SOC",       pyo.Constraint(range(self.model.D), rule=road_utilization))
+        setattr(self.model, f"constraint_{self.name}_return_SOC",       pyo.Constraint(range(self.model.D), rule=road_utilization))
