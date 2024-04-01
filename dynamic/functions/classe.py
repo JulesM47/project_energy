@@ -196,6 +196,9 @@ class transport(techno):
         def limit_batt_charging(model, t): #they might be a smarter way to declare this constaint to avoid trivial contraint during the day where the mean is used for transport
             return batt.utilization_in[t] <= self.var*model.charge_availability[t]
         
+        def limit_batt_charging_smart(model, t):  #better way ? Not working ..
+            return batt.utilization_in[t] == 0 
+        
         def limit_batt_discharging(model, t):
             return batt.utilization_out[t] <= self.var*model.charge_availability[t]*discharging_at_arrival[t]
         
@@ -205,7 +208,8 @@ class transport(techno):
         def road_utilization(model,d): #warning --> this constraint could make the model infeasible not respecting contraints of battery
             return  batt.utilization_out[d*24+arrival] == self.consumption*self.var
 
-        setattr(self.model, f"constraint_{self.name}_batt_charing",     pyo.Constraint(range(self.model.T), rule=limit_batt_charging))
+        setattr(self.model, f"constraint_{self.name}_batt_charging",     pyo.Constraint(range(self.model.T), rule=limit_batt_charging))
+        # setattr(self.model, f"constraint_{self.name}_batt_charging",     pyo.Constraint(self.model.unavailable_charge_hours, rule=limit_batt_charging_smart))
         setattr(self.model, f"constraint_{self.name}_batt_discharging", pyo.Constraint(range(self.model.T), rule=limit_batt_discharging))
         
         #departure imposed SOC and return SOC
