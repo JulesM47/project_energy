@@ -18,8 +18,7 @@ def generate_technologies(model):
     techno_to_create        = model.techno_names + model.mobility_names
     for techno_name in techno_to_create:
         generate_techno(techno_name,model)
-        # if model.techno_objects[techno_name].CAD_in == "ELEC" and model.techno_objects[techno_name].type == "transport":
-        #     generate_techno(techno_name+"_BATT",model)
+
 
 def generate_techno(techno_name,model):
     if model.debug: print(f"Creating {techno_name}")

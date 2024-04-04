@@ -1,28 +1,32 @@
 import csv
 
+def merge_csv_columns(file1, file2, file3, output_file):
+    # Read data from the first file
+    with open(file1, 'r', newline='') as f1:
+        reader1 = csv.reader(f1)
+        data1 = list(reader1)
 
+    # Read data from the second file
+    with open(file2, 'r', newline='') as f2:
+        reader2 = csv.reader(f2)
+        data2 = list(reader2)
 
-# List of file paths for the CSV files to merge
-file_paths = ['Mor/Mobility_demand_no_tourist_Mor.csv', 'Meain/Mobility_demand_no_tourist_Meain.csv', 'Oirr/Mobility_demand_no_tourist_Oirr.csv']
+    # Read data from the third file
+    with open(file3, 'r', newline='') as f3:
+        reader3 = csv.reader(f3)
+        data3 = list(reader3)
 
-# List to store the data from each CSV file
-all_data = []
+    # Combine columns from all files
+    combined_data = []
+    for row1, row2, row3 in zip(data1, data2, data3):
+        combined_row = row1 + row2 + row3
+        combined_data.append(combined_row)
 
-# Read data from each CSV file and append to all_data
-for file_path in file_paths:
-    with open(file_path, 'r', newline='') as csvfile:
-        csv_reader = csv.reader(csvfile)
-        file_data = list(csv_reader)
-        all_data.append(file_data)
+    # Write the combined data to the output file
+    with open(output_file, 'w', newline='') as out_file:
+        writer = csv.writer(out_file)
+        writer.writerows(combined_data)
 
-# Transpose the data from each file to merge columns
-merged_data = zip(*all_data)
-
-# File path to write the merged CSV data
-output_file_path = 'exemple.csv'
-
-# Write the merged data into a new CSV file without overwriting
-with open(output_file_path, 'a', newline='') as csvfile:
-    csv_writer = csv.writer(csvfile)
-    csv_writer.writerows(merged_data)
-# =======================================
+# Example usage
+merge_csv_columns('Mor/Mobility_demand_no_tourist_Mor.csv', 'Meain/Mobility_demand_no_tourist_Meain.csv', 'Oirr/Mobility_demand_no_tourist_Oirr.csv',
+                  'Demand_MOBILITYnoTourist.csv')

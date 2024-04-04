@@ -109,6 +109,8 @@ def plot_techno_units(model):
     techno_units = {}
     for techno in model.techno_objects:
         techno_units[techno] = pyo.value(model.techno_objects[techno].var)
+    #add the objective value
+    techno_units["Objective"] = pyo.value(model.objective)
     plt.bar(techno_units.keys(), techno_units.values())
     remove_frame()  
     plt.show()

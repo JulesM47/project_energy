@@ -24,15 +24,15 @@ model.global_params  = {"rate": 0.07,
                        "departure_time": 5,
                        "arrival_time": 20,
                        "departure_SOC": 0.9}
-model.D              = 7
+model.D              = 31
 model.T              = 24*model.D
 model.df             = techno_data
+model.CADS            = ["ELEC", "LTH"]
 model.demand         = {}
-model.demand["ELEC"] = pd.read_csv('dynamic\Demand\Electricity\ARAN_demand.csv', )["ARAN Demand"][:model.T]
-model.demand["LTH"]  = pd.read_csv('dynamic\Demand\Heat\Heat_demand_no_tourists.csv', )["Heat demand ARAN"][:model.T]
+for CAD in model.CADS:
+    model.demand[CAD] = pd.read_csv(f"data/Demand_{CAD}.csv")[CAD][:model.T]
 model.demand["PML"]  = {"Departure": [],
                         "Arrival": [],
-                        "Length": {(0,2): 0.3},
                         "Mix": pd.DataFrame()}
 #==============================================================================
 create_mobility_mix(model)
