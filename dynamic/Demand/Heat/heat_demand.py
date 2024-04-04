@@ -14,7 +14,8 @@ tot_heating_demand = 7815.4 #MWh  with knitwear
 prop_hot_water = 0.20 # STRATEGO
 
 df['Space Heating demand'] = df['T to heat']*(1-prop_hot_water)*tot_heating_demand/tot_temp_difference
-df['Hot water demand'] = np.full(len(df),prop_hot_water*tot_heating_demand/8760)
+space_heating = prop_hot_water*tot_heating_demand/8760
+df['Hot water demand'] = np.full(len(df),space_heating)
 #Without Tourism
 df['Heat demand ARAN'] = df['Space Heating demand'] + df['Hot water demand']
 
@@ -23,10 +24,11 @@ df['Heat demand ARAN'] = df['Space Heating demand'] + df['Hot water demand']
 n_hours = 8760
 
 plt.figure(figsize=(5, 4))
-plt.plot(np.linspace(0,n_hours-1,n_hours),df['Heat demand ARAN'][:n_hours]*1000)
+x = np.linspace(0,n_hours-1,n_hours)
+plt.plot(x,df['Heat demand ARAN'][:n_hours]*1000, color='black', linewidth=0.000005)
 plt.xlabel('Hours', fontweight='bold')
 plt.ylabel('kW', fontweight='bold')
-plt.title('Heat demand over one year', fontweight='bold')
+plt.title('LT Heat demand over one year', fontweight='bold')
 plt.ylim(0,None)
 ax = plt.gca()
 
@@ -36,6 +38,10 @@ ax.spines['right'].set_visible(False)
 ax.spines['left'].set_visible(False)
 ax.spines['bottom'].set_visible(False)
 
+# Plot the filled rectangles
+plt.fill_between(x, 0, df['Hot water demand'][:n_hours]*1000, color='blue', alpha=0.5, label='Hot water')  # Blue rectangle from 0 to min(y)
+plt.fill_between(x, df['Hot water demand'][:n_hours]*1000, df['Heat demand ARAN'][:n_hours]*1000, color='orange', alpha=0.9, label='Space Heating')  # Orange rectangle from min(y) to y
+plt.legend()
 #plt.show()
 
 #################################################
