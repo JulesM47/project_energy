@@ -4,6 +4,8 @@ from tabulate import tabulate
 import numpy as np
 from functions.classe import storage
 import seaborn as sns
+import csv
+import os
 
 def plots(model):
     sns.set_palette("Set2")
@@ -21,6 +23,7 @@ def plots(model):
 
     ### Techno units
     plot_techno_units(model)
+    plot_techno_cost(model)
 
 def plot_CAD_production(model, CAD, T):
     """
@@ -46,7 +49,8 @@ def plot_CAD_consumption(model, CAD, T):
     tot = np.zeros(T)
     for name in model.techno_names + model.mobility_names:
         techno = model.techno_objects[name]
-        if techno.CAD_in == CAD:
+        print(techno.display_name)
+        if techno.CAD_in == CAD and techno.type != "transport":
             balance = [pyo.value(techno.balance[CAD][t]) for t in range(T)]
             tot += np.array(balance)
             plt.plot(balance, label=techno.display_name)
@@ -67,17 +71,18 @@ def plot_CAD_balance(model, CAD, T):
     sto = np.zeros(T)
     for name in model.techno_names + model.mobility_names:
         techno = model.techno_objects[name]
+        print(techno.display_name)
 
         if type(techno) == storage and techno.CAD_out == CAD:
             sto += np.array([pyo.value(techno.balance[CAD][t]) for t in range(T)])
 
-        elif techno.CAD_in == CAD:
+        elif techno.CAD_in == CAD and techno.type != "transport":
             cons += np.array([pyo.value(techno.balance[CAD][t]) for t in range(T)])
 
-        elif techno.CAD_out == CAD:
+        elif techno.CAD_out == CAD and techno.type != "transport":
             prod += np.array([pyo.value(techno.balance[CAD][t]) for t in range(T)])
         
-    cons = cons - model.demand[CAD][:T] # negative because consumption is negative, demand is positive
+    cons = cons - model.demand[CAD][:T] #  consumption is negative, demand is positive
 
     plt.plot(prod, label="Production")
     plt.plot(cons, label="Consumption")
@@ -117,7 +122,47 @@ def plot_techno_units(model):
     
     print(tabulate(techno_units.items(), headers=["Techno", "Units"], tablefmt="pretty"))
 
-
+def plot_techno_cost(model):
+    """
+    Plots the cost of each technology 
+    """
+    techno_cost = {}
+    for techno in model.techno_objects:
+        techno_cost[techno] = pyo.value(model.techno_objects[techno].annualized_cost)*pyo.value(model.techno_objects[techno].var)
+    plt.bar(techno_cost.keys(), techno_cost.values())
+    remove_frame()  
+    plt.show()
+    
 def remove_frame():
     for pos in ['right', 'top', 'bottom', 'left']:
         plt.gca().spines[pos].set_visible(False)
+
+
+def save_variables(model, scenario=None):
+    """
+    PRE : takes a pyomo model
+    POST: save all variables values in a dictionary
+    """
+    variables = {}
+    for mv in model.component_objects(ctype=pyo.Var):
+        variables[mv.name] = {idx: pyo.value(mv[idx]) for idx in mv.index_set()}
+    dict_to_csv(variables, model.name, scenario)
+    return variables
+
+def dict_to_csv(dictionary, file_name, scenario):
+    """
+    PRE : takes a dictionary and a filename
+    POST: save the dictionary in a csv file to be created if it does not exist
+    """
+    subfolder = ""
+    if scenario != None:
+        subfolder += scenario + "\\"
+    folder_path  = os.getcwd() + "\\results\\models\\" + subfolder 
+    if not os.path.exists(folder_path):
+        os.makedirs(folder_path)
+    with open(folder_path + file_name + ".csv" , 'w', newline='') as f:
+        writer = csv.writer(f)
+        for key, value in dictionary.items():
+            writer.writerow([key, value])
+    
+

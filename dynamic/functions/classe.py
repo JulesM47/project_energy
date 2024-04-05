@@ -2,6 +2,7 @@ import pandas as pd
 import pyomo.environ as pyo
 import ast
 import numpy as np
+import os
 
 class techno():
     """
@@ -38,8 +39,9 @@ class techno():
         self.FOM        = df["FOM"].values[0]
         self.VOM        = df["VOM"].values[0]
         self.lifetime   = df["lifetime"].values[0]
-        self.capacity   = ast.literal_eval(df["capacity"].values[0]) 
-
+        self.capacity   = ast.literal_eval(df["capacity"].values[0])
+        
+        self.ren_ressource      = df["ren_ressource"].values[0]
         self.display_name       = df["display_name"].values[0]
         self.type               = df["type"].values[0]
         self.CAD_in             = df["CAD_in"].values[0] if df["CAD_in"].values[0] != "/" else None
@@ -47,8 +49,6 @@ class techno():
         self.factor_out_in      = df["factor_out_in"].values[0]
         self.type               = df["type"].values[0]
         self.df                 = df
-        # self.capacity   = df["capacity"].values[0] if self.type=="transport" else ast.literal_eval(df["capacity"].values[0]) 
-
     
     def set_balance(self):
         """
@@ -70,7 +70,7 @@ class techno():
         """
         return the annualized cost of the techno computed from the Stockholm Environmental Institue definition : (https://leap.sei.org/help/Expressions/AnnualizedCost.htm)
         """
-        rate    = self.model.global_params["rate"]
+        rate    = self.model.rate
         CRF     = rate/(1-(1+rate)**(-self.lifetime))
 
         if type(self) == storage:
@@ -98,7 +98,8 @@ class renewable(techno):
 
     def __init__(self, df, model):
         super().__init__(df, model)
-        load_factor_file = "Data/load_factor_"+self.display_name+".csv"
+        folder_path = os.getcwd()
+        load_factor_file = folder_path+ "\\Data\\load_factor_"+self.ren_ressource+".csv"
         self.load_factor = np.loadtxt(load_factor_file)[:self.model.T]
         self.set_utilization_constraints()
         
@@ -133,7 +134,7 @@ class storage(techno):
     def set_utilization_constraints(self):
         
         def batt_balance(model, t):
-            return (self.SOC[t+1]*self.capacity["STORAGE"] == self.SOC[t]*self.capacity["STORAGE"] - self.utilization_out[t]*self.capacity["ELEC"]/self.factor_out_in + self.utilization_in[t]*self.capacity["ELEC"]*self.factor_out_in)
+            return (self.SOC[t+1]*self.capacity["STORAGE"] == self.SOC[t]*self.capacity["STORAGE"] - self.utilization_out[t]*self.capacity[self.CAD_out]/self.factor_out_in + self.utilization_in[t]*self.capacity[self.CAD_out]*self.factor_out_in)
         def SOC_cycle(model):
             return self.SOC[0] == self.SOC[self.model.T-1]
         def max_SOC(model, t):
@@ -188,8 +189,8 @@ class transport(techno):
     
     def set_additionnal_storage_constraints(self):
         batt        = self.batt
-        arrival     = self.model.global_params["arrival_time"]
-        departure   = self.model.global_params["departure_time"]
+        arrival     = self.model.arrival_time
+        departure   = self.model.departure_time
         discharging_at_arrival = np.ones(self.model.T) + np.array([self.consumption if t%24 == arrival else 0 for t in range(self.model.T)])
 
         def limit_batt_charging(model, t): #they might be a smarter way to declare this constaint to avoid trivial contraint during the day where the mean is used for transport
@@ -200,12 +201,12 @@ class transport(techno):
             return batt.utilization_out[t] <= self.var*model.charge_availability[t]*discharging_at_arrival[t]
         
         def min_SOC_departure(model,d):
-            return batt.SOC[d*24+departure] >= self.var*self.model.global_params["departure_SOC"]
+            return batt.SOC[d*24+departure] >= self.var*self.model.departure_SOC
         
         def road_utilization(model,d): 
             return  batt.utilization_out[d*24+arrival] == self.consumption*self.var
 
-        setattr(self.model, f"constraint_{self.name}_batt_charging",     pyo.Constraint(range(self.model.T), rule=limit_batt_charging))
+        setattr(self.model, f"constraint_{self.name}_batt_charging",    pyo.Constraint(range(self.model.T), rule=limit_batt_charging))
         setattr(self.model, f"constraint_{self.name}_batt_discharging", pyo.Constraint(range(self.model.T), rule=limit_batt_discharging))
         
         setattr(self.model, f"constraint_{self.name}_departure_SOC",    pyo.Constraint(range(self.model.D), rule=min_SOC_departure))
