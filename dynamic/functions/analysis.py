@@ -49,7 +49,6 @@ def plot_CAD_consumption(model, CAD, T):
     tot = np.zeros(T)
     for name in model.techno_names + model.mobility_names:
         techno = model.techno_objects[name]
-        print(techno.display_name)
         if techno.CAD_in == CAD and techno.type != "transport":
             balance = [pyo.value(techno.balance[CAD][t]) for t in range(T)]
             tot += np.array(balance)
@@ -71,7 +70,6 @@ def plot_CAD_balance(model, CAD, T):
     sto = np.zeros(T)
     for name in model.techno_names + model.mobility_names:
         techno = model.techno_objects[name]
-        print(techno.display_name)
 
         if type(techno) == storage and techno.CAD_out == CAD:
             sto += np.array([pyo.value(techno.balance[CAD][t]) for t in range(T)])
@@ -113,11 +111,15 @@ def plot_techno_units(model):
     """
     techno_units = {}
     for techno in model.techno_objects:
-        techno_units[techno] = pyo.value(model.techno_objects[techno].var)
+        name = model.techno_objects[techno].display_name
+        val = pyo.value(model.techno_objects[techno].var)
+        if val == 0: continue
+        techno_units[name] = val
     #add the objective value
     techno_units["Objective"] = pyo.value(model.objective)
     plt.bar(techno_units.keys(), techno_units.values())
     remove_frame()  
+    plt.title("# units")
     plt.show()
     
     print(tabulate(techno_units.items(), headers=["Techno", "Units"], tablefmt="pretty"))
@@ -128,9 +130,13 @@ def plot_techno_cost(model):
     """
     techno_cost = {}
     for techno in model.techno_objects:
-        techno_cost[techno] = pyo.value(model.techno_objects[techno].annualized_cost)*pyo.value(model.techno_objects[techno].var)
+        name = model.techno_objects[techno].display_name
+        val = pyo.value(model.techno_objects[techno].annualized_cost)*pyo.value(model.techno_objects[techno].var)
+        if val == 0: continue
+        techno_cost[name] = val
     plt.bar(techno_cost.keys(), techno_cost.values())
     remove_frame()  
+    plt.title("Cost")
     plt.show()
     
 def remove_frame():
