@@ -284,6 +284,14 @@ for i in range(0, len(matrice)):
     title = 'Mor '+rangeList[i]
     matrice[i].insert(0, title)
 
+# Convertir les nombres en chaînes de caractères
+arrivance_lst_str = list(map(str, tp.arrivance_lst))
+departure_lst_str = list(map(str, tp.departure_lst))
+
+# Ajouter les listes en tant que nouvelles lignes
+matrice.append(['Tourists Arrivance'] + arrivance_lst_str)
+matrice.append(['Tourists Departure'] + departure_lst_str)
+
 data_rows = matrice
 
 # File path to write CSV data

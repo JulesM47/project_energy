@@ -19,6 +19,8 @@ time = 365
 population = [static_population] * time
 static_population_array = [static_population] * time
 day_weight = np.zeros(shape=(time,))
+arrivance_matrix  = np.zeros((time, 24))
+departure_matrix  = np.zeros((time, 24))
 
 mois = {
     "janvier": 31,
@@ -38,28 +40,107 @@ mois = {
 for i in range(time):
     if i < mois.get("mars"): 
         day_weight[i] += 4 #nombre de ferry : 2 Arrivée et 2 Départ
+        arrivance_matrix[i][11] = 1
+        arrivance_matrix[i][19] = 1
+        departure_matrix[i][8] = 1
+        departure_matrix[i][16] = 1
         
     if mois.get("mars") <= i < (mois.get("mai") - 15):
         day_weight[i] += 12 #nombre de ferry : 6 Arrivée et 6 Départ
+        arrivance_matrix[i][10] = 1
+        arrivance_matrix[i][12] = 1
+        arrivance_matrix[i][16] = 1
+        departure_matrix[i][9] = 1
+        departure_matrix[i][11] = 1
+        departure_matrix[i][15] = 1
+
+        arrivance_matrix[i][11] = 1
+        arrivance_matrix[i][14] = 1
+        arrivance_matrix[i][19] = 1
+        departure_matrix[i][8] = 1
+        departure_matrix[i][11] = 1
+        departure_matrix[i][16] = 1
         
     if (mois.get("mai") - 15) <= i < mois.get("juin"):
-        #population[i] += summer_static_population
         day_weight[i] += 13 #nombre de ferry : 6 Arrivée et 7 Départ
+        arrivance_matrix[i][10] = 1
+        arrivance_matrix[i][12] = 1
+        arrivance_matrix[i][16] = 1
+        departure_matrix[i][9] = 1
+        departure_matrix[i][11] = 1
+        departure_matrix[i][15] = 1
+
+        arrivance_matrix[i][11] = 1
+        arrivance_matrix[i][14] = 1
+        arrivance_matrix[i][19] = 1
+        departure_matrix[i][8] = 1
+        departure_matrix[i][11] = 1
+        departure_matrix[i][15] = 1
+        departure_matrix[i][16] = 1
         
     if mois.get("juin") <= i < mois.get("aout"):
-        #population[i] += summer_static_population
         day_weight[i] += 15 #nombre de ferry : 7 Arrivée et 8 Départ
+        arrivance_matrix[i][10] = 1
+        arrivance_matrix[i][12] = 1
+        arrivance_matrix[i][16] = 1
+        departure_matrix[i][9] = 1
+        departure_matrix[i][11] = 1
+        departure_matrix[i][15] = 1
+
+        arrivance_matrix[i][11] = 1
+        arrivance_matrix[i][12] = 1
+        arrivance_matrix[i][14] = 1
+        arrivance_matrix[i][19] = 1
+        departure_matrix[i][8] = 1
+        departure_matrix[i][11] = 1
+        departure_matrix[i][15] = 1
+        departure_matrix[i][16] = 1
+        departure_matrix[i][18] = 1
         
     if mois.get("aout") <= i < (mois.get("septembre") - 15):
         day_weight[i] += 13 #nombre de ferry : 6 Arrivée et 7 Départ
+        arrivance_matrix[i][10] = 1
+        arrivance_matrix[i][12] = 1
+        arrivance_matrix[i][16] = 1
+        departure_matrix[i][9] = 1
+        departure_matrix[i][11] = 1
+        departure_matrix[i][15] = 1
+
+        arrivance_matrix[i][11] = 1
+        arrivance_matrix[i][14] = 1
+        arrivance_matrix[i][19] = 1
+        departure_matrix[i][8] = 1
+        departure_matrix[i][11] = 1
+        departure_matrix[i][15] = 1
+        departure_matrix[i][16] = 1
 
     if (mois.get("septembre") - 15) <= i < mois.get("septembre"):
-        day_weight[i] += 12 #nombre de ferry : 6 Arrivée et 6 Départ
+        day_weight[i] += 6 #nombre de ferry : 6 Arrivée et 6 Départ
+        arrivance_matrix[i][11] = 1
+        arrivance_matrix[i][14] = 1
+        arrivance_matrix[i][19] = 1
+        departure_matrix[i][8] = 1
+        departure_matrix[i][11] = 1
+        departure_matrix[i][16] = 1
+        
 
     if mois.get("septembre") <= i <= mois.get("decembre"):
         day_weight[i] += 4 #nombre de ferry : 2 Arrivée et 2 Départ
+        arrivance_matrix[i][11] = 1
+        arrivance_matrix[i][19] = 1
+        departure_matrix[i][8] = 1
+        departure_matrix[i][16] = 1
     
 somme_poids = np.sum(day_weight)
+
+somme_arrivance = np.sum(arrivance_matrix)
+somme_departure = np.sum(departure_matrix)
+
+arrivance_matrix *= (one_day_visitors + two_day_visitors) / somme_arrivance
+departure_matrix *= (one_day_visitors + two_day_visitors) / somme_arrivance
+
+arrivance_lst  = arrivance_matrix.flatten()
+departure_lst  = departure_matrix.flatten()
 
 
 #=========== Summer permanents =================
