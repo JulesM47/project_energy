@@ -37,6 +37,8 @@ mois = {
     "decembre": 365
 }
 
+# POIDS à modifier si on veut considérer qu'il y a plus de touristes qui arrivent à un momment ou à un autre
+
 for i in range(time):
     if i < mois.get("mars"): 
         day_weight[i] += 4 #nombre de ferry : 2 Arrivée et 2 Départ
