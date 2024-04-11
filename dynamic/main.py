@@ -17,7 +17,7 @@ params = {"rate": 0.07,
                     "departure_time": 5,
                     "arrival_time": 20,
                     "departure_SOC": 0.9,
-                    "D": 7,
+                    "D": 365,
                     "techno_names": ["PV", "WT", "E_BATT", "SOLAR_PANEL", "HP","LARGE_SCALE_HOT_WATER_TANK","SMALL_SCALE_HOT_WATER_TANK"],
                     "mobility_names": ["EV_BATT","EV"],
                     "debug": False,
@@ -34,6 +34,8 @@ def initialize_model(name):
     model.CADS          = ["ELEC", "LTH"]
     model.mCADS         = ["MPL"]           # Mobility demand
     model.demand        = {}
+    model.islands       = ["Mor", "Meain", "Oirr"]
+    model.mobility_types = {"car" :[], "bike" :[], "bus" :[], "foot" :[]}
 
     for CAD in model.CADS:
         model.demand[CAD]   = pd.read_csv(f"data/Demand_{CAD}.csv")[CAD][:model.T]

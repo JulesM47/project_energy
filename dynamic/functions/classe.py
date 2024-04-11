@@ -44,10 +44,10 @@ class techno():
         self.ren_ressource      = df["ren_ressource"].values[0]
         self.display_name       = df["display_name"].values[0]
         self.type               = df["type"].values[0]
+        self.mobility_type      = df["mobility_type"].values[0]
         self.CAD_in             = df["CAD_in"].values[0] if df["CAD_in"].values[0] != "/" else None
         self.CAD_out            = df["CAD_out"].values[0]
         self.factor_out_in      = df["factor_out_in"].values[0]
-        self.type               = df["type"].values[0]
         self.df                 = df
     
     def set_balance(self):
@@ -172,7 +172,10 @@ class transport(techno):
     def __init__(self, df, model) -> None:
         self.set_params(df, model)
 
-        self.var = 100 #random for now
+        setattr(model, f"var_{self.name}", pyo.Var(within=pyo.NonNegativeReals))
+        self.var = getattr(model, f"var_{self.name}")
+        model.mobility_types[self.mobility_type].append(self)
+
         self.set_coupling_constraint()
         self.compute_consumption() #to
         self.set_additionnal_storage_constraints()

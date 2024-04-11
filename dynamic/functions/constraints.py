@@ -8,6 +8,7 @@ def define_constraints(model):
     POST : instantiate the constraints of the model from the parameter of each techno_object
     """
     set_carrier_constraints(model)
+    set_mobility_mix_constraints(model)
     
 
 
@@ -33,4 +34,13 @@ def carrier_balance(model, carrier, t):
         supply += techno.balance[carrier][t] if carrier in techno.balance else 0.0
     if model.debug : print("{} balance : supply = {} | demand = {} \n".format(carrier, supply, demand))
     return demand == supply
+
+def set_mobility_mix_constraints(model):
+    """
+    Set the constraint of the number of each type of mobility
+    """
+    for mob_type, list_of_objects in model.mobility_types.items():
+        if mob_type == "foot": continue     # No constraint for foot
+        if mob_type == "car":               # To remove when all mobility are added
+            setattr(model, f"constraint_number_{mob_type}", pyo.Constraint(rule=sum([obj.var * obj.capacity["MPL"] for obj in list_of_objects]) == model.n_passengers[mob_type]))
 

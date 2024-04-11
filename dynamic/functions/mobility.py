@@ -3,7 +3,7 @@ import numpy as np
 
 def get_departure_arrivals(model, CAD):
     tot_mobility = pd.read_csv(f"data/Demand_{CAD}.csv")[:][:model.T]
-    final_departure_time = 14 # Supposing that no one will leave after 1pm
+    final_departure_time = 14 # Supposing that no one will leave after 2pm
 
     departures = tot_mobility
     departures = departures.apply(lambda x: x if x.name%24<final_departure_time else 0, axis=1)
@@ -18,9 +18,8 @@ def create_mobility_mix(model):
     create_arrival_departure(model)
 
 def compute_number_of_passengers(model, CAD):
-    
-    ### computing the max number of departures
-     
+    """ Creates a dataframe n_passengers with the number of passengers for each mobility type """   
+
     departures = model.demand[CAD]["departures"]
     # sum each 24 lines of the departures dataframe
     sum_departures = departures.groupby(departures.index//24).sum()
@@ -28,17 +27,17 @@ def compute_number_of_passengers(model, CAD):
     idx_max = sum_departures.sum(axis=1).idxmax()
     # take the first rwo of the sum_departures dataframe and put it in a dataframe
     departures_max = pd.DataFrame(sum_departures.iloc[idx_max]).transpose()
-
-    islands = ["Mor", "Meain", "Oirr"]
-    mobility_types = ["car", "bike", "bus", "foot"]
-    
-    n_passengers_islands = pd.DataFrame(columns=islands, index=mobility_types, data=0)
+   
+    n_passengers_islands = pd.DataFrame(columns=model.islands, index=list(model.mobility_types.keys()), data=0)
 
     for column_name in departures_max.columns:
         island, range = column_name.split(";")
         n_passengers_islands.loc[:, island] += departures_max[column_name][0] * model.demand[CAD]["mix"].loc[range, :]
     
     model.n_passengers = n_passengers_islands.sum(axis=1)
+    print(n_passengers_islands)
+    print("-----------------------")
+    print(model.n_passengers)
  
 
 def create_arrival_departure(model):
