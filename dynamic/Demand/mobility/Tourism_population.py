@@ -36,33 +36,33 @@ mois = {
 }
 
 for i in range(time):
-    if i <= mois.get("mars"): 
-        day_weight[i] += 14 #nombre de ferry
+    if i < mois.get("mars"): 
+        day_weight[i] += 4 #nombre de ferry : 2 Arrivée et 2 Départ
         
-    if mois.get("mars") <= i < mois.get("mai")/2:
-        day_weight[i] += 21
+    if mois.get("mars") <= i < (mois.get("mai") - 15):
+        day_weight[i] += 12 #nombre de ferry : 6 Arrivée et 6 Départ
         
-    if mois.get("mai")/2 <= i < mois.get("juin"):
+    if (mois.get("mai") - 15) <= i < mois.get("juin"):
         #population[i] += summer_static_population
-        day_weight[i] += 28
+        day_weight[i] += 13 #nombre de ferry : 6 Arrivée et 7 Départ
         
-    if mois.get("juin")/2 <= i < mois.get("aout"):
+    if mois.get("juin") <= i < mois.get("aout"):
         #population[i] += summer_static_population
-        day_weight[i] += 35
+        day_weight[i] += 15 #nombre de ferry : 7 Arrivée et 8 Départ
         
-    if mois.get("aout") <= i < mois.get("septembre")/2:
-        day_weight[i] += 28
+    if mois.get("aout") <= i < (mois.get("septembre") - 15):
+        day_weight[i] += 13 #nombre de ferry : 6 Arrivée et 7 Départ
 
-    if mois.get("septembre")/2 <= i < mois.get("septembre"):
-        day_weight[i] += 21
+    if (mois.get("septembre") - 15) <= i < mois.get("septembre"):
+        day_weight[i] += 12 #nombre de ferry : 6 Arrivée et 6 Départ
 
     if mois.get("septembre") <= i <= mois.get("decembre"):
-        day_weight[i] += 14
+        day_weight[i] += 4 #nombre de ferry : 2 Arrivée et 2 Départ
     
 somme_poids = np.sum(day_weight)
 
 
-#=========== Summer permanentss =================
+#=========== Summer permanents =================
 summer_permanent_array = np.zeros(shape=(time,))
 inhabitant_array = np.full(shape=(time,), fill_value=static_population)
 
@@ -70,7 +70,6 @@ inhabitant_array = np.full(shape=(time,), fill_value=static_population)
 np.put(summer_permanent_array, range(mois.get("mai"), mois.get("aout")), summer_static_population)
 
 resident_scale_factor_lst = (inhabitant_array + summer_permanent_array) / static_population
-print(resident_scale_factor_lst)
 
 population += summer_permanent_array
 
