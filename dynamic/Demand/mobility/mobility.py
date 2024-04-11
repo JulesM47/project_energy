@@ -28,5 +28,5 @@ def merge_csv_columns(file1, file2, file3, output_file):
         writer.writerows(combined_data)
 
 # Example usage
-merge_csv_columns('Mor/Mobility_demand_no_tourist_Mor.csv', 'Meain/Mobility_demand_no_tourist_Meain.csv', 'Oirr/Mobility_demand_no_tourist_Oirr.csv',
+merge_csv_columns('Mor/Mobility_demand_tourist_Mor.csv', 'Meain/Mobility_demand_no_tourist_Meain.csv', 'Oirr/Mobility_demand_no_tourist_Oirr.csv',
                   'Demand_MOBILITY.csv')
