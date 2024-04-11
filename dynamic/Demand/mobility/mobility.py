@@ -29,4 +29,4 @@ def merge_csv_columns(file1, file2, file3, output_file):
 
 # Example usage
 merge_csv_columns('Mor/Mobility_demand_no_tourist_Mor.csv', 'Meain/Mobility_demand_no_tourist_Meain.csv', 'Oirr/Mobility_demand_no_tourist_Oirr.csv',
-                  'Demand_MOBILITYnoTourist.csv')
+                  'Demand_MOBILITY.csv')

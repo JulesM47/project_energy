@@ -3,6 +3,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 import csv
 import copy
+import sys
+sys.path.insert(0, '../')
+
+import Tourism_population as tp
+
 
 # Charger le fichier CSV
 df = pd.read_csv("Inis_Mor_population_aged_5_years_and_over_by_time_leaving_home_to_travel_to_work,_school_or_college.csv")
@@ -273,7 +278,8 @@ plt.tight_layout()
 copy = copy.deepcopy(matrice)
 for i in range(0, len(matrice)):
     for j in range(364):
-        matrice[i].extend(copy[i])
+        matrice[i].extend([x * tp.resident_scale_factor_lst[j] for x in copy[i]])
+
 
     title = 'Mor '+rangeList[i]
     matrice[i].insert(0, title)
@@ -281,7 +287,7 @@ for i in range(0, len(matrice)):
 data_rows = matrice
 
 # File path to write CSV data
-file_path = 'Mobility_demand_no_tourist_Mor.csv'
+file_path = 'Mobility_demand_tourist_Mor.csv'
 
 # Transpose the data
 data_columns = list(map(list, zip(*data_rows)))
@@ -290,6 +296,7 @@ data_columns = list(map(list, zip(*data_rows)))
 with open(file_path, 'w', newline='') as csvfile:
     csv_writer = csv.writer(csvfile)
     csv_writer.writerows(data_columns)
+
 
 #######################
 ### end of csv file ###
