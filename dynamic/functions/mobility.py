@@ -37,20 +37,44 @@ def compute_number_of_passengers(model, CAD):
     idx_max = sum_departures.sum(axis=1).idxmax()
     # take the first rwo of the sum_departures dataframe and put it in a dataframe
     departures_max = pd.DataFrame(sum_departures.iloc[idx_max]).transpose()
-   
-    n_passengers_islands = pd.DataFrame(columns=model.islands, index=list(model.mobility_types.keys()), data=0)
+    departures_max.reset_index(inplace=True, drop=True)
+
+    kilometers = [(0+2)/2, (2+10)/2, (10+17)/2, (0+2)/2, 3, 1, 3, 20]
+    departures_max.loc[1] = kilometers
+    departures_max.index = ["n_passengers", "kilometers"]
+
+    print(departures_max)
+    mobility_on_islands = pd.DataFrame(columns=["p on " + island for island in model.islands] + ["km on " + island for island in model.islands], index=list(model.mobility_types.keys()), data=0)
 
     for column_name in departures_max.columns:
         if "Tourists" not in column_name:
             island, range = column_name.split(";")
-            n_passengers_islands.loc[:, island] += departures_max[column_name][0] * model.demand[CAD]["mix"].loc[range, :]
-        else:
-            continue # !!! À modif to consider the tourists of one and two days !!!
+            mobility_on_islands.loc[:, "p on " + island] += departures_max[column_name]["n_passengers"] * model.demand[CAD]["mix"].loc[range, :]
+            mobility_on_islands.loc[:, "km on " + island] += departures_max[column_name]["n_passengers"] * departures_max[column_name]["kilometers"] * model.demand[CAD]["mix"].loc[range, :]
+
+        else: # Tourists
+            island = "Mor"   # hypothesis: only tourists on Mor
+            mobility_on_islands.loc[:, "p on " + island] += departures_max[column_name]["n_passengers"] * model.demand[CAD]["mix"].loc["tourists", :]
+            mobility_on_islands.loc[:, "km on " + island] += departures_max[column_name]["kilometers"] * model.demand[CAD]["mix"].loc["tourists", :]
     
-    model.n_passengers = n_passengers_islands.sum(axis=1)
-    print(n_passengers_islands)
+    # sum the first three columns of the dataframe but not the last three
+    model.n_passengers = mobility_on_islands.iloc[:, 0:3].sum(axis=1)
+    model.n_kils       = mobility_on_islands.iloc[:, 3:6].sum(axis=1)
+
+    n_passenger_per_type = {"car" : 1.4, "bike": 1, "bus": 15, "foot": 1}
+
+    model.n_vehicles = model.n_passengers.copy()
+    for mobility_type in model.mobility_types.keys():
+        model.n_vehicles[mobility_type] = model.n_passengers[mobility_type] / n_passenger_per_type[mobility_type]
+
+    model.average_km_per_vehicle = model.n_kils / model.n_passengers
+
+    print(mobility_on_islands)
     print("-----------------------")
     print(model.n_passengers)
+    print(model.n_vehicles)
+    print(model.n_kils)
+    print(model.average_km_per_vehicle)
  
 
 def create_arrival_departure(model):
