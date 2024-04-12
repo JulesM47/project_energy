@@ -170,7 +170,7 @@ plt.tight_layout()
 
 
 # Source vitesse en fonction des moyen de trasport voir google maps pour chaque ile, valeur temps et vitesse à adapter aussi pour chaque ile
-distance_dict = {"0 - 2 [km]" : 0, "2 - 4 [km]" : 0}
+distance_dict = {"0-2" : 0, "2-4" : 0}
 for means_of_travel, proportion in proportion_users_by_means.items():
     for index, row in df_filtered.iterrows():
         time = row["Journey Time"]
@@ -216,10 +216,10 @@ for means_of_travel, proportion in proportion_users_by_means.items():
             print("PROBLEM: not in time")
         
         if 0 < distance <= 2:
-            distance_dict["0 - 2 [km]"] += value * adjusted_proportion
+            distance_dict["0-2"] += value * adjusted_proportion
 
         if 2 < distance <= 4:
-            distance_dict["2 - 4 [km]"] += value * adjusted_proportion
+            distance_dict["2-4"] += value * adjusted_proportion
 
 for dist, occur in distance_dict.items():
     distance_dict[dist] = round(occur)
@@ -261,7 +261,7 @@ for i in range(0, len(matrice)):
     for j in range(364):
         matrice[i].extend(copy[i])
 
-    title = 'Meain '+rangeList[i]
+    title = 'Meain;'+rangeList[i]
     matrice[i].insert(0, title)
 
 data_rows = matrice
