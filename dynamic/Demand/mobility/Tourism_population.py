@@ -15,6 +15,9 @@ summer_static_population = 1500  # Reste 90 jours
 one_day_visitors = 50000
 two_day_visitors = 200000
 
+# POIDS à modifier si on veut considérer qu'il y a plus de touristes qui arrivent à un momment ou à un autre
+# À Rajouter les trajets effectués par les touristes pendant leur séjour et pas seulement les arrivées et les départs
+
 time = 365
 population = [static_population] * time
 static_population_array = [static_population] * time
@@ -36,8 +39,6 @@ mois = {
     "novembre": 334,
     "decembre": 365
 }
-
-# POIDS à modifier si on veut considérer qu'il y a plus de touristes qui arrivent à un momment ou à un autre
 
 for i in range(time):
     if i < mois.get("mars"): 
