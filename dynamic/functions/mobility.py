@@ -2,17 +2,26 @@ import pandas as pd
 import numpy as np 
 
 def get_departure_arrivals(model, CAD):
-    # !!! À MODIF to consider the tourists of one and two days with departure not only before 14!!!
     tot_mobility = pd.read_csv(f"data/Demand_{CAD}.csv")[:][:model.T]
     final_departure_time = 14 # Supposing that no one will leave after 2pm
 
-    departures = tot_mobility
-    departures = departures.apply(lambda x: x if x.name%24<final_departure_time else 0, axis=1)
-    arrivals = tot_mobility - departures
+    # Séparer les colonnes "Tourists" des autres
+    tourists_cols = [col for col in tot_mobility.columns if 'Tourists' in col]
+    other_cols = [col for col in tot_mobility.columns if col not in tourists_cols]
+
+    # Appliquer la fonction seulement sur les colonnes autres que "Tourists"
+    departures = tot_mobility[other_cols].apply(lambda x: x if x.name%24<final_departure_time else 0, axis=1)
+    arrivals = tot_mobility[other_cols] - departures
+
+    # Ajouter les colonnes "Tourists" aux départs et arrivées appropriés
+    if 'Tourists Arrivance' in tourists_cols:
+        departures = pd.concat([departures, tot_mobility['Tourists Arrivance']], axis=1)
+    if 'Tourists Departure' in tourists_cols:
+        arrivals = pd.concat([arrivals, tot_mobility['Tourists Departure']], axis=1)
+
 
     model.demand[CAD]["departures"] = departures
     model.demand[CAD]["arrivals"] = arrivals
-
 
 def create_mobility_mix(model):
     compute_number_of_passengers(model, "MPL")
