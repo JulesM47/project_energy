@@ -177,7 +177,7 @@ class transport(techno):
         model.mobility_types[self.mobility_type].append(self)
 
         self.set_coupling_constraint()
-        self.compute_consumption() #to
+        self.compute_consumption(model) 
         self.set_additionnal_storage_constraints()
         self.annualized_cost = self.get_annualized_cost()
         self.balance = {} #to be set later warning with elec (already in the battery : don't account twice)
@@ -186,15 +186,15 @@ class transport(techno):
         self.batt   = self.model.techno_objects[self.display_name+"_BATT"]
         setattr(self.model, f"constraint_{self.name}_coupling", pyo.Constraint(expr=self.var == self.batt.var))  
 
-    def compute_consumption(self):
-        distance = 50
+    def compute_consumption(self, model):
+        distance = np.array(model.km_per_day_and_vehicle[self.mobility_type])
         self.consumption = distance*self.factor_out_in/self.batt.factor_out_in*self.var #MWh
     
     def set_additionnal_storage_constraints(self):
         batt        = self.batt
         arrival     = self.model.arrival_time
         departure   = self.model.departure_time
-        discharging_at_arrival = np.ones(self.model.T) + np.array([self.consumption if t%24 == arrival else 0 for t in range(self.model.T)])
+        discharging_at_arrival = np.ones(self.model.T) + np.array([self.consumption[t%24] if t%24 == arrival else 0 for t in range(self.model.T)])
 
         def limit_batt_charging(model, t): #they might be a smarter way to declare this constaint to avoid trivial contraint during the day where the mean is used for transport
             return batt.utilization_in[t] <= self.var*model.charge_availability[t]
@@ -207,7 +207,7 @@ class transport(techno):
             return batt.SOC[d*24+departure] >= self.var*self.model.departure_SOC
         
         def road_utilization(model,d): 
-            return  batt.utilization_out[d*24+arrival] == self.consumption*self.var
+            return  batt.utilization_out[d*24+arrival] == self.consumption[d]*self.var
 
         setattr(self.model, f"constraint_{self.name}_batt_charging",    pyo.Constraint(range(self.model.T), rule=limit_batt_charging))
         setattr(self.model, f"constraint_{self.name}_batt_discharging", pyo.Constraint(range(self.model.T), rule=limit_batt_discharging))

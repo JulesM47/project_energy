@@ -25,57 +25,62 @@ def get_departure_arrivals(model, CAD):
 
 def create_mobility_mix(model):
     compute_number_of_passengers(model, "MPL")
+    compute_number_of_kilometers(model, "MPL")
     create_arrival_departure(model)
 
 def compute_number_of_passengers(model, CAD):
     """ Creates a dataframe n_passengers with the number of passengers for each mobility type """   
 
+    ### Finding the day with the most passengers ###
     departures = model.demand[CAD]["departures"]
-    # sum each 24 lines of the departures dataframe
+    # sum each 24 lines of the departures dataframe to get the number of passengers per day
     sum_departures = departures.groupby(departures.index//24).sum()
-    # find the idx of the row with the max sum
+    # find the idx of the row with the max sum to get the day with the most passengers
     idx_max = sum_departures.sum(axis=1).idxmax()
-    # take the first rwo of the sum_departures dataframe and put it in a dataframe
     departures_max = pd.DataFrame(sum_departures.iloc[idx_max]).transpose()
     departures_max.reset_index(inplace=True, drop=True)
+    departures_max.index = ["n_passengers"]
 
-    kilometers = [(0+2)/2, (2+10)/2, (10+17)/2, (0+2)/2, 3, 1, 3, 20]
-    departures_max.loc[1] = kilometers
-    departures_max.index = ["n_passengers", "kilometers"]
-
-    print(departures_max)
-    mobility_on_islands = pd.DataFrame(columns=["p on " + island for island in model.islands] + ["km on " + island for island in model.islands], index=list(model.mobility_types.keys()), data=0)
-
+    ### Compute the number of passengers for each mobility type ###
+    mobility_on_islands = pd.DataFrame(columns=model.islands, index=list(model.mobility_types.keys()), data=0)
     for column_name in departures_max.columns:
         if "Tourists" not in column_name:
-            island, range = column_name.split(";")
-            mobility_on_islands.loc[:, "p on " + island] += departures_max[column_name]["n_passengers"] * model.demand[CAD]["mix"].loc[range, :]
-            mobility_on_islands.loc[:, "km on " + island] += departures_max[column_name]["n_passengers"] * departures_max[column_name]["kilometers"] * model.demand[CAD]["mix"].loc[range, :]
-
+            island, rng_str = column_name.split(";")
+            mobility_on_islands.loc[:, island] += departures_max[column_name]["n_passengers"] * model.demand[CAD]["mix"].loc[rng_str, :]
         else: # Tourists
             island = "Mor"   # hypothesis: only tourists on Mor
-            mobility_on_islands.loc[:, "p on " + island] += departures_max[column_name]["n_passengers"] * model.demand[CAD]["mix"].loc["tourists", :]
-            mobility_on_islands.loc[:, "km on " + island] += departures_max[column_name]["kilometers"] * model.demand[CAD]["mix"].loc["tourists", :]
+            mobility_on_islands.loc[:, island] += departures_max[column_name]["n_passengers"] * model.demand[CAD]["mix"].loc["tourists", :]
     
-    # sum the first three columns of the dataframe but not the last three
-    model.n_passengers = mobility_on_islands.iloc[:, 0:3].sum(axis=1)
-    model.n_kils       = mobility_on_islands.iloc[:, 3:6].sum(axis=1)
+    model.n_passengers = mobility_on_islands.sum(axis=1)
+    model.n_passenger_per_type = {"car" : 1.4, "bike": 1, "bus": 15, "foot": 1}
 
-    n_passenger_per_type = {"car" : 1.4, "bike": 1, "bus": 15, "foot": 1}
-
+    ### Compute the number of vehicles ###
     model.n_vehicles = model.n_passengers.copy()
     for mobility_type in model.mobility_types.keys():
-        model.n_vehicles[mobility_type] = model.n_passengers[mobility_type] / n_passenger_per_type[mobility_type]
+        model.n_vehicles[mobility_type] = model.n_passengers[mobility_type] / model.n_passenger_per_type[mobility_type]
 
-    model.average_km_per_vehicle = model.n_kils / model.n_passengers
-
-    print(mobility_on_islands)
-    print("-----------------------")
-    print(model.n_passengers)
-    print(model.n_vehicles)
-    print(model.n_kils)
-    print(model.average_km_per_vehicle)
  
+def compute_number_of_kilometers(model, CAD):
+
+    km_per_hour = pd.DataFrame(columns=list(model.mobility_types.keys()), index=list(range(model.T)), data=0)
+    mob_mix = model.demand[CAD]["mix"]
+
+    ### Compute the number of kilometers per hour for each mobility type, based on the number of trips (arrivals+departures) ###
+    n_trips = pd.DataFrame.add(model.demand[CAD]["departures"],model.demand[CAD]["arrivals"], fill_value=0)
+    for column_name in n_trips.columns:
+        for mob_type in model.mobility_types.keys():
+
+            if "Tourists" not in column_name:
+                island, rng_str = column_name.split(";")
+                rng = rng_str.split("-")
+                rng = (int(rng[0]) + int(rng[1]) )/2
+                km_per_hour[mob_type] += n_trips[column_name] / model.n_passenger_per_type[mob_type] * mob_mix.loc[ rng_str, mob_type] * rng /model.n_vehicles[mob_type]   # n_vehicles * n_kils  
+            
+            else:
+                km_per_hour[mob_type] += n_trips[column_name] / model.n_passenger_per_type[mob_type] * 15 * mob_mix.loc["tourists", mob_type] /model.n_vehicles[mob_type]   # TODO : change 20 to a value taken in the files !!!
+    
+    ### Compute the km per day ###
+    model.km_per_day_and_vehicle = km_per_hour.groupby(km_per_hour.index//24).sum()
 
 def create_arrival_departure(model):
     departure = model.departure_time
