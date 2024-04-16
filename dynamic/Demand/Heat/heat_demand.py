@@ -2,8 +2,11 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 
+#################################################
+###            LOW T HEAT DEMAND              ###
+#################################################
 
-df = pd.read_excel('data/tmy_53.121_-9.684_2005_2020.xlsx', skiprows=17)
+df = pd.read_excel('data/Ressources/tmy_53.121_-9.684_2005_2020.xlsx', skiprows=17)
 
 hdd_setpoint = 16 #°C https://en.wikipedia.org/wiki/Heating_degree_day
 
@@ -21,11 +24,14 @@ df['Heat demand ARAN'] = df['Space Heating demand'] + df['Hot water demand']
 
 #df['Heat demand ARAN'].to_csv('Demand_LTH', index=False, header=True)
 
+
+### OVER ONE YEAR ###
+
 n_hours = 8760
 
 plt.figure(figsize=(5, 4))
 x = np.linspace(0,n_hours-1,n_hours)
-plt.plot(x,df['Heat demand ARAN'][:n_hours]*1000, color='black', linewidth=0.000005)
+plt.plot(x,df['Heat demand ARAN'][:n_hours]*1000, color='orange', linewidth=0.000005)
 plt.xlabel('Hours', fontweight='bold')
 plt.ylabel('kW', fontweight='bold')
 plt.title('LT Heat demand over one year', fontweight='bold')
@@ -42,6 +48,35 @@ ax.spines['bottom'].set_visible(False)
 plt.fill_between(x, 0, df['Hot water demand'][:n_hours]*1000, color='blue', alpha=0.5, label='Hot water')  # Blue rectangle from 0 to min(y)
 plt.fill_between(x, df['Hot water demand'][:n_hours]*1000, df['Heat demand ARAN'][:n_hours]*1000, color='orange', alpha=0.9, label='Space Heating')  # Orange rectangle from min(y) to y
 plt.legend()
+
+#plt.savefig('LT_Heat_demand_over_one_year.pdf', format='pdf')
+#plt.show()
+
+### OVER ONE WEEK ###
+
+n_hours = 168
+
+plt.figure(figsize=(5, 4))
+x = np.linspace(0,n_hours-1,n_hours)
+plt.plot(x,df['Heat demand ARAN'][:n_hours]*1000, color='orange', linewidth=0.000005)
+plt.xlabel('Hours', fontweight='bold')
+plt.ylabel('kW', fontweight='bold')
+plt.title('LT Heat demand over one week in January', fontweight='bold')
+plt.ylim(0,None)
+ax = plt.gca()
+
+# Removing the top and right spines
+ax.spines['top'].set_visible(False)
+ax.spines['right'].set_visible(False)
+ax.spines['left'].set_visible(False)
+ax.spines['bottom'].set_visible(False)
+
+# Plot the filled rectangles
+plt.fill_between(x, 0, df['Hot water demand'][:n_hours]*1000, color='blue', alpha=0.5, label='Hot water')  # Blue rectangle from 0 to min(y)
+plt.fill_between(x, df['Hot water demand'][:n_hours]*1000, df['Heat demand ARAN'][:n_hours]*1000, color='orange', alpha=0.9, label='Space Heating')  # Orange rectangle from min(y) to y
+plt.legend()
+
+#plt.savefig('LT_Heat_demand_over_one_week.pdf', format='pdf')
 #plt.show()
 
 #################################################
