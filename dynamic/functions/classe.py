@@ -39,7 +39,7 @@ class techno():
         self.FOM        = df["FOM"].values[0]
         self.VOM        = df["VOM"].values[0]
         self.lifetime   = df["lifetime"].values[0]
-        self.capacity   = ast.literal_eval(df["capacity"].values[0])
+        self.capacity   = ast.literal_eval(df["capacity"].values[0]) if df["capacity"].values[0] != "" else None
         
         self.ren_ressource      = df["ren_ressource"].values[0]
         self.display_name       = df["display_name"].values[0]

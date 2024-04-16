@@ -30,7 +30,7 @@ def initialize_model(name):
     for key, value in params.items():
         setattr(model, key, value)
     model.T             = 24*model.D
-    model.df            = pd.read_excel(os.path.join(os.getcwd(), "data/parameters.xlsx"))
+    model.df            = pd.read_excel(os.path.join(os.getcwd(), "data/parameters.xlsx"), na_filter=False)
     model.CADS          = ["ELEC", "LTH"]
     model.mCADS         = ["MPL"]           # Mobility demand
     model.demand        = {}
