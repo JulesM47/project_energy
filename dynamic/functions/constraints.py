@@ -42,5 +42,4 @@ def set_mobility_mix_constraints(model):
     for mob_type, list_of_objects in model.mobility_types.items():
         if mob_type == "foot": continue     # No constraint for foot
         if mob_type == "car":               # To remove when all mobility are added
-            setattr(model, f"constraint_number_{mob_type}", pyo.Constraint(rule=sum([obj.var * obj.capacity["MPL"] for obj in list_of_objects]) == model.n_passengers[mob_type]))
-
+            setattr(model, f"constraint_number_{mob_type}", pyo.Constraint(rule=sum([obj.var for obj in list_of_objects]) == model.n_passengers[mob_type]))

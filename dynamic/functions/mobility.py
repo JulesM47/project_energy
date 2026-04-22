@@ -14,10 +14,11 @@ def get_departure_arrivals(model, CAD):
     arrivals = tot_mobility[other_cols] - departures
 
     # Ajouter les colonnes "Tourists" aux départs et arrivées appropriés
-    if 'Tourists Arrivance' in tourists_cols:
-        departures = pd.concat([departures, tot_mobility['Tourists Arrivance']], axis=1)
-    if 'Tourists Departure' in tourists_cols:
-        arrivals = pd.concat([arrivals, tot_mobility['Tourists Departure']], axis=1)
+    for tourists_col in tourists_cols:
+        if 'Arrivance' in tourists_col:
+            departures = pd.concat([departures, tot_mobility[tourists_col]], axis=1)
+        if 'Departure' in tourists_cols:
+            arrivals = pd.concat([arrivals, tot_mobility[tourists_col]], axis=1)
 
 
     model.demand[CAD]["departures"] = departures
@@ -77,7 +78,9 @@ def compute_number_of_kilometers(model, CAD):
                 km_per_hour[mob_type] += n_trips[column_name] / model.n_passenger_per_type[mob_type] * mob_mix.loc[ rng_str, mob_type] * rng /model.n_vehicles[mob_type]   # n_vehicles * n_kils  
             
             else:
-                km_per_hour[mob_type] += n_trips[column_name] / model.n_passenger_per_type[mob_type] * 15 * mob_mix.loc["tourists", mob_type] /model.n_vehicles[mob_type]   # TODO : change 20 to a value taken in the files !!!
+                _, rng_str = column_name.split(";")
+                rng = int(rng_str)
+                km_per_hour[mob_type] += n_trips[column_name] / model.n_passenger_per_type[mob_type] * rng * mob_mix.loc["tourists", mob_type] /model.n_vehicles[mob_type] 
     
     ### Compute the km per day ###
     model.km_per_day_and_vehicle = km_per_hour.groupby(km_per_hour.index//24).sum()

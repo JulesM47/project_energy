@@ -184,11 +184,13 @@ population += two_days_array
 
 
 
-plt.plot(static_population_array,label='Static Population')
-plt.plot(population, label='Total population')
-plt.plot(one_day_array,label='One day visitors')
-plt.plot(two_days_array,label='Two days visitors')
-plt.plot(summer_permanent_array,label='Summer permanent visitors')
+#plt.plot(static_population_array,label='Static Population')
+plt.plot(population, label='Total population', color='blue', linewidth=2.0)
+#plt.plot(one_day_array,label='One day visitors')
+#plt.plot(two_days_array,label='Two days visitors')
+#plt.plot(summer_permanent_array,label='Summer permanent visitors')
+
+plt.box(False)
 
 plt.legend()
 
@@ -197,6 +199,19 @@ plt.xlabel('Days')
 plt.ylabel('Population')
 
 # Afficher le graphique
+
+x_ticks = [0, len(static_population_array) // 2, len(static_population_array) - 1]
+plt.xticks(x_ticks)
+
+# Personnaliser les graduations de l'axe des y
+y_ticks = [min(min(static_population_array), min(population), min(one_day_array), min(two_days_array), min(summer_permanent_array)),
+           max(max(static_population_array), max(population), max(one_day_array), max(two_days_array), max(summer_permanent_array))]
+plt.yticks(y_ticks)
+
+for i in range(int(min(y_ticks)), int(max(y_ticks)) + 1, 1000):
+    plt.axhline(y=i, color='gray', linestyle='--', linewidth=0.5)
+
+
 plt.show()
 print(np.sum(population/365))
 

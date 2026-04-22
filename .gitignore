@@ -1,5 +1,14 @@
-# Ignore .venv folder in the main directory
-.venv/
+# Python
+*.pyc
+*.pyo
 
-# Ignore all __pycache__ folders
-__pycache__/
+# Environnements
+venv/
+.env
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
